@@ -1,3 +1,4 @@
+# Build Android APK on push to main/master or manual dispatch
 name: Build AutoClip Studio Android APK
 
 on:
