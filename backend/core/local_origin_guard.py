@@ -15,10 +15,11 @@ Docker 通过局域网 IP 或自定义域名访问时，用 AUTOCLIP_ALLOWED_ORI
 from __future__ import annotations
 
 import asyncio
+import hmac
 import logging
 import os
 from collections.abc import Iterable
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -34,16 +35,42 @@ DEFAULT_ALLOWED_ORIGINS = (
     "http://127.0.0.1:3000",
 )
 
+# Capacitor Android/iOS WebView origins (enabled in web mode or when AUTOCLIP_MOBILE_ORIGINS is truthy)
+MOBILE_ALLOWED_ORIGINS = (
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+)
+
 LOCAL_HOSTNAMES = {"127.0.0.1", "localhost", "::1", "[::1]"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+TOKEN_ENV = "AUTOCLIP_ACCESS_TOKEN"
+AUTH_EXEMPT_PATHS = frozenset({
+    "/health",
+    "/api/health",
+    "/api/health/",
+    "/api/v1/health",
+    "/api/v1/health/",
+})
 # 拒绝前最多读掉多少请求体、等多久（W157-F5）
 DRAIN_LIMIT_BYTES = 1024 * 1024
 DRAIN_TIMEOUT_SEC = 5.0
 
 
-def allowed_origins() -> list[str]:
+def _env_flag(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def configured_access_token() -> str:
+    return os.getenv(TOKEN_ENV, "").strip()
+
+
+def allowed_origins(mode: str | None = None) -> list[str]:
+    base = list(DEFAULT_ALLOWED_ORIGINS)
+    if mode == "web" or _env_flag("AUTOCLIP_MOBILE_ORIGINS"):
+        base.extend(MOBILE_ALLOWED_ORIGINS)
     extra = [o.strip().rstrip("/") for o in os.getenv("AUTOCLIP_ALLOWED_ORIGINS", "").split(",") if o.strip()]
-    return list(dict.fromkeys([*DEFAULT_ALLOWED_ORIGINS, *extra]))
+    return list(dict.fromkeys([*base, *extra]))
 
 
 def _header(scope: Scope, name: bytes) -> str:
@@ -68,11 +95,48 @@ def is_same_origin(origin: str, host: str) -> bool:
     return bool(parsed.netloc) and parsed.netloc.lower() == host.strip().lower()
 
 
+def _extract_token(scope: Scope) -> str:
+    auth = _header(scope, b"authorization").strip()
+    if auth:
+        parts = auth.split(None, 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            return parts[1].strip()
+    raw_query = scope.get("query_string", b"")
+    if raw_query:
+        params = parse_qs(raw_query.decode("latin-1"), keep_blank_values=False)
+        tokens = params.get("token")
+        if tokens:
+            return tokens[0].strip()
+    return ""
+
+
+def _requires_token(scope: Scope) -> bool:
+    if scope["type"] == "http" and scope.get("method", "GET").upper() == "OPTIONS":
+        return False
+    path = "/" + scope.get("path", "").lstrip("/")
+    if path in AUTH_EXEMPT_PATHS:
+        return False
+    if path == "/api" or path.startswith("/api/"):
+        return True
+    if path == "/desktop" or path.startswith("/desktop/"):
+        return True
+    if path in {"/docs", "/redoc", "/openapi.json"}:
+        return True
+    return False
+
+
 class LocalOriginGuard:
-    def __init__(self, app: ASGIApp, origins: Iterable[str], enforce_local_host: bool) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        origins: Iterable[str],
+        enforce_local_host: bool,
+        access_token: str | None = None,
+    ) -> None:
         self.app = app
         self.origins = {o.lower() for o in origins}
         self.enforce_local_host = enforce_local_host
+        self.access_token = (configured_access_token() if access_token is None else access_token).strip()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] not in ("http", "websocket"):
@@ -96,6 +160,12 @@ class LocalOriginGuard:
             )
             if not trusted:
                 await self._reject(scope, receive, send, "origin_not_allowed")
+                return
+
+        if self.access_token and _requires_token(scope):
+            provided = _extract_token(scope)
+            if not provided or not hmac.compare_digest(provided.encode("utf-8"), self.access_token.encode("utf-8")):
+                await self._reject_unauthorized(scope, receive, send)
                 return
 
         if scope["type"] != "http":
@@ -146,6 +216,18 @@ class LocalOriginGuard:
         response = JSONResponse(
             status_code=403,
             content={"detail": "请求来源不被允许", "error_code": code},
+        )
+        await response(scope, receive, send)
+
+    async def _reject_unauthorized(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 1008})
+            return
+        await _drain_body(receive)
+        response = JSONResponse(
+            status_code=401,
+            content={"detail": "需要有效的访问令牌", "error_code": "unauthorized"},
+            headers={"WWW-Authenticate": "Bearer"},
         )
         await response(scope, receive, send)
 

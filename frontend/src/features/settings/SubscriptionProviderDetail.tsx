@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '../../i18n'
 import { Btn, Icon, StatusDot } from '../../ui'
 import { openExternalLink } from '../../utils/externalLinks'
-import { buildApiUrl } from '../../utils/apiConfig'
+import { apiConfigManager, buildApiUrl } from '../../utils/apiConfig'
 import type {
   ChatGPTSubscriptionPollResult,
   ChatGPTSubscriptionStartResult,
@@ -14,9 +14,10 @@ const USAGE_URL = 'https://chatgpt.com/#settings/ConnectedApps'
 const POLL_INTERVAL_MS = 1500
 
 async function siwcRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
   const resp = await fetch(buildApiUrl(path), {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...authHeaders, ...(init?.headers || {}) },
   })
   const data = await resp.json().catch(() => ({}))
   if (!resp.ok) {

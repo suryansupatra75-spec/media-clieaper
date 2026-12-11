@@ -28,6 +28,7 @@ import FlagOverrides, { flagOverridesVisible } from '../features/settings/FlagOv
 import ObsSettings from '../features/settings/ObsSettings'
 import ImportPreferenceSettings from '../features/settings/ImportPreferenceSettings'
 import LabsSettings from '../features/settings/LabsSettings'
+import BackendConnectionSetting from '../features/settings/BackendConnectionSetting'
 
 type SectionKey = 'ai' | 'publish' | 'app' | 'labs' | 'feedback'
 const NAV: Array<{ key: SectionKey; label: string }> = [
@@ -46,6 +47,7 @@ const SECTION_ALIASES: Record<string, { section: SectionKey; anchor?: string }> 
   cover: { section: 'ai', anchor: 'ai-defaults-cover' },
   outro: { section: 'app', anchor: 'output-branding-settings' },
   diagnostics: { section: 'app', anchor: 'diagnostics-settings' },
+  server: { section: 'app', anchor: 'backend-connection-settings' },
 }
 
 // Calm Premium settings — left nav + setting rows (see DESIGN.md → App Layer)
@@ -310,6 +312,9 @@ const AppSection: React.FC<{ analyticsOn: boolean; onAnalyticsChange: (on: boole
   return (
     <Section title={t("应用")} description={t("外观、启动与隐私。")}>
       <div className="ac-rows">
+        <div id="backend-connection-settings">
+          <BackendConnectionSetting />
+        </div>
         <Row label={t("外观")} hint={t("首次启动跟随系统。")}>
           <Segmented size="sm" ariaLabel={t("外观")} value={theme} onChange={setTheme} options={[{ value: 'light', label: t("浅色") }, { value: 'dark', label: t("深色") }]} />
         </Row>

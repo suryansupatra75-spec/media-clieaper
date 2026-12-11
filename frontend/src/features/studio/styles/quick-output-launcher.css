@@ -23,10 +23,11 @@
   max-width: 100%;
   white-space: pre-line;
   margin: 0;
+  font-family: var(--ac-font-display);
   font-size: clamp(36px, 4.6vw, 70px);
   line-height: 1.1;
   letter-spacing: -.045em;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--ac-ink);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -78,7 +79,7 @@
 .ac-welcome-play:hover, .ac-welcome-play:focus-visible { background: white; color: #211d19; }
 .ac-welcome-play:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 760px) {
-  .ac-home-content:has(.ac-welcome, .ac-creative-import) { padding: 28px 22px !important; }
+  .ac-home-content:has(.ac-welcome, .ac-creative-import) { padding: 20px 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
   .ac-welcome { grid-template-columns: 1fr; margin: 20px auto; max-width: 540px; gap: 32px; }
   .ac-welcome-copy h1 { white-space: normal; }
   .ac-welcome-sample { aspect-ratio: 1.78; }

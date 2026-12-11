@@ -75,3 +75,132 @@ def test_web_mode_same_origin_and_extra_origins(monkeypatch):
 def test_debug_routes_not_mounted_by_default():
     from backend.api.v1 import api_router
     assert not any(getattr(r, "path", "").startswith("/debug") for r in api_router.routes)
+
+
+def make_api_client(
+    enforce_local_host: bool = False,
+    mode: str | None = "web",
+    access_token: str | None = None,
+    base_url: str = "http://127.0.0.1:8000",
+) -> TestClient:
+    app = FastAPI()
+    origins = allowed_origins(mode=mode)
+    app.add_middleware(
+        LocalOriginGuard,
+        origins=origins,
+        enforce_local_host=enforce_local_host,
+        access_token=access_token,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/health")
+    def root_health():
+        return {"status": "ok"}
+
+    @app.get("/api/health/")
+    def api_health():
+        return {"status": "healthy"}
+
+    @app.get("/api/v1/health/")
+    def v1_health():
+        return {"status": "healthy"}
+
+    @app.get("/api/v1/projects/")
+    def list_projects():
+        return {"projects": []}
+
+    @app.post("/api/v1/projects/")
+    def create_project():
+        return {"id": "p1"}
+
+    @app.get("/api/v1/files/clips/1/content")
+    def stream_clip():
+        return {"stream": True}
+
+    @app.get("/")
+    def index():
+        return {"ui": True}
+
+    return TestClient(app, base_url=base_url)
+
+
+def test_capacitor_origins_allowed_in_web_mode_or_mobile_flag(monkeypatch):
+    assert "https://localhost" not in allowed_origins(mode="desktop")
+    assert "https://localhost" in allowed_origins(mode="web")
+
+    monkeypatch.setenv("AUTOCLIP_MOBILE_ORIGINS", "true")
+    assert set(["https://localhost", "http://localhost", "capacitor://localhost"]).issubset(
+        set(allowed_origins(mode="desktop"))
+    )
+
+    c = make_api_client(enforce_local_host=False, mode="web")
+    for origin in ("https://localhost", "http://localhost", "capacitor://localhost"):
+        pre = c.options(
+            "/api/v1/projects/",
+            headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
+        )
+        assert pre.status_code == 200
+        assert pre.headers.get("access-control-allow-origin") == origin
+
+        post = c.post("/api/v1/projects/", headers={"Origin": origin})
+        assert post.status_code == 200
+        assert post.headers.get("access-control-allow-origin") == origin
+
+
+def test_access_token_protects_api_and_media_while_skipping_health_and_preflight(monkeypatch):
+    monkeypatch.setenv("AUTOCLIP_ACCESS_TOKEN", "secret-mobile-token")
+    c = make_api_client(enforce_local_host=False, mode="web")
+
+    # Health endpoints and static UI root skip auth
+    for path in ("/health", "/api/health/", "/api/v1/health/", "/"):
+        assert c.get(path).status_code == 200, path
+
+    # Preflight OPTIONS skips auth
+    pre = c.options(
+        "/api/v1/projects/",
+        headers={
+            "Origin": "https://localhost",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+    assert pre.status_code == 200
+    assert pre.headers.get("access-control-allow-origin") == "https://localhost"
+
+    # Missing or wrong token returns 401 with CORS headers for allowed origin
+    unauth = c.get("/api/v1/projects/", headers={"Origin": "https://localhost"})
+    assert unauth.status_code == 401
+    assert unauth.json()["error_code"] == "unauthorized"
+    assert unauth.headers.get("www-authenticate") == "Bearer"
+    assert unauth.headers.get("access-control-allow-origin") == "https://localhost"
+
+    wrong = c.post(
+        "/api/v1/projects/",
+        headers={"Origin": "https://localhost", "Authorization": "Bearer wrong-token"},
+    )
+    assert wrong.status_code == 401
+
+    # Valid Bearer header succeeds
+    ok_bearer = c.get(
+        "/api/v1/projects/",
+        headers={"Origin": "https://localhost", "Authorization": "Bearer secret-mobile-token"},
+    )
+    assert ok_bearer.status_code == 200
+
+    # Valid ?token= query param succeeds for media/download links
+    ok_query = c.get("/api/v1/files/clips/1/content?token=secret-mobile-token")
+    assert ok_query.status_code == 200
+
+    # Wrong ?token= fails
+    bad_query = c.get("/api/v1/files/clips/1/content?token=nope")
+    assert bad_query.status_code == 401
+
+    # Path normalization prevents //api bypass
+    bypass = c.get("http://127.0.0.1:8000//api/v1/projects/")
+    assert bypass.status_code == 401

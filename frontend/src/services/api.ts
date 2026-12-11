@@ -76,9 +76,12 @@ apiConfigManager.addListener(config => {
 const isTauriRuntime = () =>
   typeof window !== 'undefined' && Boolean((window as any).__TAURI__ || (window as any).__TAURI_INTERNALS__)
 
+const isCapacitorRuntime = () => Boolean(apiConfigManager.isCapacitor?.())
+
 export const mediaUrl = (path: string): string => {
   const base = apiConfigManager.getBaseUrl().replace(/\/$/, '')
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`
+  const raw = `${base}${path.startsWith('/') ? path : `/${path}`}`
+  return apiConfigManager.appendTokenToUrl ? apiConfigManager.appendTokenToUrl(raw) : raw
 }
 
 const resolveMediaUrl = async (path: string): Promise<string> => {
@@ -138,6 +141,15 @@ api.interceptors.request.use(
       if (config.signal?.aborted) throw new axios.CanceledError(undefined, undefined, config)
     }
     config.baseURL = apiConfigManager.getBaseUrl()
+    const token = apiConfigManager.getAccessToken?.()
+    if (token) {
+      config.headers = config.headers ?? ({} as any)
+      if (typeof (config.headers as any).set === 'function') {
+        ;(config.headers as any).set('Authorization', `Bearer ${token}`)
+      } else {
+        ;(config.headers as Record<string, string>).Authorization = `Bearer ${token}`
+      }
+    }
     config.metadata = { ...config.metadata, startTime: Date.now() }
     return config
   },
@@ -534,6 +546,12 @@ export const projectApi = {
         trackClipsExported({ clipCount: 1, exportType })
         return saved
       }
+      if (isCapacitorRuntime()) {
+        const { Browser } = await import('@capacitor/browser')
+        await Browser.open({ url })
+        trackClipsExported({ clipCount: 1, exportType })
+        return { url }
+      }
       const response = await observeMediaResponse({ project_id: projectId, artifact_type: artifactType }, () =>
         axios.get<Blob>(url, { responseType: 'blob', headers: { Accept: 'application/octet-stream' } }),
       )
@@ -584,6 +602,11 @@ export const projectApi = {
     const url = await resolveMediaUrl(`/projects/${projectId}/exports/${encodeURIComponent(jobId)}/download`)
     if (isTauriRuntime()) {
       await saveWithSystemDownload(url, { project_id: projectId, export_id: jobId, artifact_type: 'publish_clip' })
+      return
+    }
+    if (isCapacitorRuntime()) {
+      const { Browser } = await import('@capacitor/browser')
+      await Browser.open({ url })
       return
     }
     const response = await observeMediaResponse(

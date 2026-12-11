@@ -3,7 +3,7 @@ import { captureBusinessEvent } from '../../analytics/posthog'
 import { safeStudioProperties, telemetryId, type AttemptReceipt, type Properties } from '../../analytics/workflow'
 import { observeStudioOperation, studioImportProperties, studioGoals, observeStudioWorkspace } from '../../analytics/studio'
 import { workflow } from '../../analytics/observer'
-import api from '../../services/api'
+import api, { mediaUrl } from '../../services/api'
 import type { ImportReadiness } from './importReadiness'
 import { probeConfig } from './transcriptionRecovery'
 import { Draft, Workspace, RenderJob, Language, CandidateList, ImportOptions, Goal, AnalysisMode, AnalysisPreferences, SubtitleCue, FramingStatus, AutoFrameResult, PlatformStrategySummary, OutputVariant, PostCopy, HookPackage } from './types'
@@ -37,9 +37,12 @@ export function exportCoverSlot(job: RenderJob) {
   return job.result && job.result.height > job.result.width ? 'douyin' : 'bilibili'
 }
 
+const studioMediaUrl = (path: string): string =>
+  typeof mediaUrl === 'function' ? mediaUrl(path) : `${api.defaults.baseURL}${path}`
+
 export function exportPoster(projectId: string, job: RenderJob, stamp = 0) {
   if (!job.cover_revision && !stamp) return undefined
-  return `${api.defaults.baseURL}/publish/covers/${projectId}/clips/studio-${job.job_id}/file?platform=${exportCoverSlot(job)}&t=${stamp || job.cover_revision}`
+  return studioMediaUrl(`/publish/covers/${projectId}/clips/studio-${job.job_id}/file?platform=${exportCoverSlot(job)}&t=${stamp || job.cover_revision}`)
 }
 
 export const studioApi = {
@@ -47,10 +50,10 @@ export const studioApi = {
     api.post(`/studio/${pid}/source-preview`, undefined, { params: { automatic }, signal, timeout: 10_000 }),
   previewStatus: (pid: string, signal?: AbortSignal): Promise<SourcePreview> =>
     api.get(`/studio/${pid}/source-preview`, { signal, timeout: 10_000 }),
-  compatibleSource: (pid: string, version: string) => `${api.defaults.baseURL}/studio/${pid}/source-preview/video?v=${version}`,
+  compatibleSource: (pid: string, version: string) => studioMediaUrl(`/studio/${pid}/source-preview/video?v=${version}`),
   analysisPreferences: (): Promise<AnalysisPreferences> => api.get('/studio/analysis-preferences'),
   saveAnalysisPreferences: (body: AnalysisPreferences): Promise<AnalysisPreferences> => observeStudioOperation('studio_analysis_preferences', () => api.put('/studio/analysis-preferences', body), undefined, { analysis_mode: body.analysis_mode, allow_visual_screening: body.allow_visual_screening }),
-  source: (pid: string) => `${api.defaults.baseURL}/studio/${pid}/source`,
+  source: (pid: string) => studioMediaUrl(`/studio/${pid}/source`),
   subtitles: (pid: string, draftId: string | undefined, width: number, height: number, style: Draft['subtitle_style'], signal: AbortSignal, lineLimit?: number | null): Promise<{ cues: SubtitleCue[]; line_limit: number }> =>
     api.get(`/studio/${pid}/subtitles`, { signal, params: { draft_id: draftId, width, height, style, line_limit: lineLimit } }),
   framingStatus: (): Promise<FramingStatus> => api.get('/studio/framing/status'),
@@ -149,10 +152,10 @@ signal); every HTTP answer (even a 500) is seen. */
       }
       workflow.watchAttempt(pid, result.attempt, props)
     }, { ...workflow.context(pid), retry_kind: 'same' }),
-  variantCover: (pid: string, variantId: string, stamp = 0) => `${api.defaults.baseURL}/studio/${pid}/output-variants/${variantId}/cover?t=${stamp}`,
-  kitUrl: (path: string) => `${api.defaults.baseURL}${path}`,
+  variantCover: (pid: string, variantId: string, stamp = 0) => studioMediaUrl(`/studio/${pid}/output-variants/${variantId}/cover?t=${stamp}`),
+  kitUrl: (path: string) => studioMediaUrl(path),
   updateExportPost: (pid: string, jobId: string, post: PostCopy): Promise<PostCopy> => observeStudioOperation('studio_post_save', () => api.put(`/studio/${pid}/jobs/${jobId}/post`, post), undefined, workflow.context(pid)),
-  variantKit: (pid: string, variantId: string) => `${api.defaults.baseURL}/studio/${pid}/output-variants/${variantId}/kit`,
+  variantKit: (pid: string, variantId: string) => studioMediaUrl(`/studio/${pid}/output-variants/${variantId}/kit`),
   updateVariantPost: (pid: string, variantId: string, post: PostCopy): Promise<PostCopy> => observeStudioOperation('studio_post_save', () => api.put(`/studio/${pid}/output-variants/${variantId}/post`, post), undefined, workflow.context(pid)),
   regenerateVariantPost: (pid: string, variantId: string, body: { language?: string; target_languages?: string[]; ui_locale?: string }): Promise<PostCopy> => observeStudioOperation('studio_post_save', () => api.post(`/studio/${pid}/output-variants/${variantId}/post/regenerate`, body), undefined, workflow.context(pid)),
   variantCoverDesign: (pid: string, variantId: string): Promise<CoverView> => api.get(`/studio/${pid}/output-variants/${variantId}/cover/design`),
@@ -175,7 +178,7 @@ signal); every HTTP answer (even a 500) is seen. */
     noteWorkspaceCompletion(pid, snapshot)
     return snapshot
   },
-  titleThumbnail: (style: string, version = 6) => `${api.defaults.baseURL}/studio/title-presets/${style}/thumbnail?v=${version}`,
+  titleThumbnail: (style: string, version = 6) => studioMediaUrl(`/studio/title-presets/${style}/thumbnail?v=${version}`),
   titlePreview: (pid: string, draft: Draft, signal?: AbortSignal, layer = 'artwork'): Promise<Blob> => api.post(`/studio/${pid}/title-preview?layer=${layer}`, draft, {responseType:'blob', signal}),
   candidates: (pid: string, signal?: AbortSignal): Promise<CandidateList> => api.get(`/studio/${pid}/candidates`, { signal }),
   import: (body: FormData): Promise<{ project_id: string; analysis_run_id?: string }> => {
@@ -230,13 +233,13 @@ signal); every HTTP answer (even a 500) is seen. */
   exportNle: (pid: string, draftId: string, body: { format: NleFormat; delivery: NleDelivery; revision?: number }): Promise<NleExportResult> =>
     api.post(`/studio/${pid}/drafts/${draftId}/export-nle`, body, { timeout: 60000 }),
   nleDownloadPath: (pid: string, artifactId: string) => `/studio/${encodeURIComponent(pid)}/nle/${encodeURIComponent(artifactId)}`,
-  nleDownloadUrl: (pid: string, artifactId: string) => `${api.defaults.baseURL}/studio/${encodeURIComponent(pid)}/nle/${encodeURIComponent(artifactId)}`,
+  nleDownloadUrl: (pid: string, artifactId: string) => studioMediaUrl(`/studio/${encodeURIComponent(pid)}/nle/${encodeURIComponent(artifactId)}`),
   export: (pid: string, draft: string, revision: number, settings?: Partial<Draft>, variantId?: string, opts?: { cleanSource?: boolean }): Promise<RenderJob> => observeStudioOperation('studio_export', () => api.post(`/studio/${pid}/drafts/${draft}/export`, { revision, ...(variantId ? { variant_id: variantId } : {}), ...(opts?.cleanSource ? { clean_source: true } : {}) }), (job: RenderJob, props) => workflow.watch('studio-export', job.job_id, pid, undefined, { ...props, ...workflow.context(pid, job.job_id) }), { ...workflow.context(pid), ...draftProperties(settings) }),
   cancel: (pid: string): Promise<{ cancelled: boolean; stopped_active: boolean }> => api.post(`/studio/${pid}/cancel`),
-  thumbnail: (pid: string, draft: string, revision: number, job?: string) => `${api.defaults.baseURL}/studio/${pid}/drafts/${draft}/thumbnail?revision=${revision}${job ? `&job_id=${job}` : ''}`,
-  frame: (pid: string, at: number) => `${api.defaults.baseURL}/studio/${pid}/frame?t=${Math.max(0, Math.round(at * 10) / 10)}`,
-  video: (pid: string, jid: string, download = false) => `${api.defaults.baseURL}/studio/${pid}/exports/${jid}/video${download ? '?download=true' : ''}`,
-  cleanVideo: (pid: string, draftId: string, download = true) => `${api.defaults.baseURL}/studio/${encodeURIComponent(pid)}/drafts/${encodeURIComponent(draftId)}/clean-video${download ? '?download=true' : ''}`,
-  draftSrt: (pid: string, draftId: string) => `${api.defaults.baseURL}/studio/${encodeURIComponent(pid)}/drafts/${encodeURIComponent(draftId)}/subtitles.srt`,
+  thumbnail: (pid: string, draft: string, revision: number, job?: string) => studioMediaUrl(`/studio/${pid}/drafts/${draft}/thumbnail?revision=${revision}${job ? `&job_id=${job}` : ''}`),
+  frame: (pid: string, at: number) => studioMediaUrl(`/studio/${pid}/frame?t=${Math.max(0, Math.round(at * 10) / 10)}`),
+  video: (pid: string, jid: string, download = false) => studioMediaUrl(`/studio/${pid}/exports/${jid}/video${download ? '?download=true' : ''}`),
+  cleanVideo: (pid: string, draftId: string, download = true) => studioMediaUrl(`/studio/${encodeURIComponent(pid)}/drafts/${encodeURIComponent(draftId)}/clean-video${download ? '?download=true' : ''}`),
+  draftSrt: (pid: string, draftId: string) => studioMediaUrl(`/studio/${encodeURIComponent(pid)}/drafts/${encodeURIComponent(draftId)}/subtitles.srt`),
 }
 export { errorText, errorCode } from './errorText'

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { acToast } from '../../ui/toast'
 import { t } from '../../i18n'
 import { coverApi, type CoverDesign } from '../../publish/coverApi'
-import api from '../../services/api'
 import { Btn, Dialog, Segmented, fmtDuration } from '../../ui'
 import { exportCoverSlot, studioApi } from './api'
 import { isDesktopDownload, saveLocalFile } from './nativeDownload'
@@ -123,7 +122,7 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
   const variantPath = variant && !missingVariantFile
     ? `/studio/${projectId}/output-variants/${variant.id}/cover` : ''
   const path = variantPath || `/publish/covers/${projectId}/clips/${clip}/file?platform=${platform}`
-  const url = `${api.defaults.baseURL}${path}${path.includes('?') ? '&' : '?'}v=${variant?.cover || ''}-${version}`
+  const url = studioApi.kitUrl(`${path}${path.includes('?') ? '&' : '?'}v=${variant?.cover || ''}-${version}`)
   const pending = job.cover_pending || busy || !!task || ['queued', 'running'].includes(variant?.cover_job?.status || '')
   const missing = failedUrl === url
 

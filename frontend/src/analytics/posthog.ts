@@ -90,9 +90,10 @@ function publishAnonymousId(): void {
   }
   try {
     const base = String(apiConfigManager.getBaseUrl() || '/api/v1').replace(/\/$/, '')
+    const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
     void fetch(`${base}/settings/analytics-identity`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ distinct_id: id }),
       ...(controller ? { signal: controller.signal } : {}),
     }).then((response) => finish(Boolean(response?.ok))).catch(() => finish(false))
@@ -188,7 +189,8 @@ function publishConsent(): void {
     }
     try {
       const base = String(apiConfigManager.getBaseUrl() || '/api/v1').replace(/\/$/, '')
-      const pending = fetch(`${base}/settings/privacy`, { method: 'GET' })
+      const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
+      const pending = fetch(`${base}/settings/privacy`, { method: 'GET', headers: authHeaders })
       if (pending && typeof (pending as Promise<Response>).then === 'function') {
         void (pending as Promise<Response>).then(async (response) => {
           if (!response?.ok || typeof response.json !== 'function') return
@@ -250,9 +252,10 @@ function publishConsent(): void {
   }
   try {
     const base = String(apiConfigManager.getBaseUrl() || '/api/v1').replace(/\/$/, '')
+    const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
     void fetch(`${base}/settings/analytics-consent`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ enabled }),
       ...(controller ? { signal: controller.signal } : {}),
     }).then((response) => finish(Boolean(response?.ok))).catch(() => finish(false))

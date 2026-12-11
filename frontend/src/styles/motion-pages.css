@@ -76,12 +76,12 @@
   animation: ac-variant-crossfade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* OutputVariantCard warm-dark 9:16 shimmer placeholder */
+/* OutputVariantCard obsidian-dark 9:16 shimmer placeholder */
 .ac-variant-skel-wrap {
   position: relative;
   width: 100%;
   height: 100%;
-  background: linear-gradient(160deg, #252422 0%, #1a1918 100%);
+  background: linear-gradient(160deg, var(--ac-surface-low, #191b22) 0%, var(--ac-surface-lowest, #0c0e14) 100%);
   overflow: hidden;
 }
 .ac-variant-skel-wrap::after {
@@ -91,7 +91,7 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(247, 245, 240, 0.08) 50%,
+    rgba(208, 188, 255, 0.1) 50%,
     transparent 80%
   );
   transform: translateX(-100%);
@@ -110,8 +110,10 @@
   gap: 10px;
   padding: 16px 18px;
   border-radius: 14px;
-  background: var(--ac-card, #ffffff);
-  border: 1px solid var(--ac-line, #e7e5de);
+  background: var(--ac-glass-bg, var(--ac-card, #ffffff));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--ac-glass-border, var(--ac-line, #e7e5de));
   animation: ac-mist-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .ac-import-review-bar {
@@ -128,7 +130,7 @@
   inset: 0 auto 0 0;
   width: 38%;
   border-radius: 999px;
-  background: var(--ac-ink, #18181b);
+  background: linear-gradient(90deg, var(--ac-accent-container, #a078ff), var(--ac-secondary, #4cd7f6));
   animation: ac-import-bar-slide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 @keyframes ac-import-bar-slide {
@@ -145,10 +147,87 @@
   animation: ac-thumb-shimmer 1.8s ease-in-out infinite;
   pointer-events: none;
 }
+[data-theme="dark"] .ac-project-thumb-shimmer {
+  background: linear-gradient(110deg, rgba(25, 27, 34, 0.35) 25%, rgba(208, 188, 255, 0.14) 50%, rgba(25, 27, 34, 0.35) 75%);
+  background-size: 200% 100%;
+}
 @keyframes ac-thumb-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Obsidian Glass Studio: ambient floating glow orbs (GPU-composited) */
+@keyframes ac-orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+}
+@keyframes ac-orb-float-rev {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-16px, 14px, 0) scale(0.95); }
+}
+.ac-ambient-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+[data-theme="dark"] .ac-ambient-orbs {
+  opacity: 1;
+}
+.ac-ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform;
+}
+.ac-ambient-orb--primary {
+  top: -80px;
+  left: -70px;
+  width: 320px;
+  height: 320px;
+  background: rgba(160, 120, 255, 0.16);
+  animation: ac-orb-float 12s ease-in-out infinite;
+}
+.ac-ambient-orb--secondary {
+  top: 32%;
+  right: -90px;
+  width: 340px;
+  height: 340px;
+  background: rgba(3, 181, 211, 0.12);
+  animation: ac-orb-float-rev 16s ease-in-out infinite;
+}
+.ac-ambient-orb--tertiary {
+  bottom: 8%;
+  left: 22%;
+  width: 260px;
+  height: 260px;
+  background: rgba(0, 165, 114, 0.08);
+  animation: ac-orb-float 14s ease-in-out 2s infinite;
+}
+
+/* Staggered card entrance */
+@keyframes ac-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.ac-stagger-grid > * {
+  animation: ac-card-enter 280ms var(--ac-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.ac-stagger-grid > *:nth-child(1) { animation-delay: 20ms; }
+.ac-stagger-grid > *:nth-child(2) { animation-delay: 60ms; }
+.ac-stagger-grid > *:nth-child(3) { animation-delay: 100ms; }
+.ac-stagger-grid > *:nth-child(4) { animation-delay: 140ms; }
+.ac-stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
+.ac-stagger-grid > *:nth-child(6) { animation-delay: 220ms; }
 
 /* StudioEditor floating non-shifting export banner */
 @keyframes ac-float-banner-in {
@@ -170,7 +249,7 @@
   transform: translateX(-50%);
   z-index: 40;
   max-width: min(560px, calc(100vw - 32px));
-  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(12px);
   animation: ac-float-banner-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -183,7 +262,9 @@
   .ac-clone-step-stage,
   .studio-variant-video,
   .ac-import-review-running,
-  .studio-wb-banner--float {
+  .studio-wb-banner--float,
+  .ac-ambient-orb,
+  .ac-stagger-grid > * {
     animation: none !important;
   }
   .ac-variant-skel-wrap::after,

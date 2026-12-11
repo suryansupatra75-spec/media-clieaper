@@ -155,21 +155,25 @@ function ThemedApp() {
       theme={{
       algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
       token: {
-        // Calm Premium tokens — see DESIGN.md
-        colorPrimary: isDark ? '#5A8BFF' : '#2D6BFF',
-        colorText: isDark ? '#ECEAE6' : '#1A1A19',
-        colorTextSecondary: isDark ? '#A6A29B' : '#6E6B66',
-        colorBgBase: isDark ? '#19181A' : '#F6F5F3',
-        colorBgContainer: isDark ? '#211F22' : '#FFFFFF',
-        colorBorder: isDark ? '#2C2A2D' : '#EBE9E4',
-        colorBorderSecondary: isDark ? '#232124' : '#F0EEEA',
-        borderRadius: 10,
-        fontFamily: '"Geist","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif',
+        // Stitch Obsidian Glass Studio (dark) & Calm Premium (light) tokens
+        colorPrimary: isDark ? '#a078ff' : '#2D6BFF',
+        colorInfo: isDark ? '#4cd7f6' : '#2D6BFF',
+        colorSuccess: isDark ? '#4edea3' : '#5BB36A',
+        colorError: isDark ? '#ffb4ab' : '#E66A5C',
+        colorText: isDark ? '#e1e2eb' : '#1A1A19',
+        colorTextSecondary: isDark ? '#cbc3d7' : '#6E6B66',
+        colorBgBase: isDark ? '#11131a' : '#F6F5F3',
+        colorBgContainer: isDark ? '#1d1f26' : '#FFFFFF',
+        colorBgElevated: isDark ? '#282a31' : '#FFFFFF',
+        colorBorder: isDark ? 'rgba(73, 68, 84, 0.35)' : '#EBE9E4',
+        colorBorderSecondary: isDark ? 'rgba(73, 68, 84, 0.2)' : '#F0EEEA',
+        borderRadius: 12,
+        fontFamily: '"Inter","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif',
         controlHeight: 38,
       },
       components: {
         Button: { borderRadius: 999, controlHeight: 40, fontWeight: 500 },
-        Select: { borderRadius: 10 },
+        Select: { borderRadius: 12 },
         Card: { borderRadiusLG: 16 },
       },
     }}

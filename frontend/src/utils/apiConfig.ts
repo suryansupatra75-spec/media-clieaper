@@ -31,12 +31,69 @@ function extractCrashReason(payload: unknown): string | undefined {
   return undefined;
 }
 
+export const BACKEND_URL_STORAGE_KEY = 'autoclip_backend_url';
+export const BACKEND_TOKEN_STORAGE_KEY = 'autoclip_backend_token';
+
+export function isCapacitorRuntime(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as any).Capacitor;
+  return Boolean(
+    cap?.isNativePlatform?.()
+    || (cap?.getPlatform?.() && cap.getPlatform() !== 'web')
+    || window.location?.protocol === 'capacitor:',
+  );
+}
+
+export function normalizeBackendOrigin(raw: string): string {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  const withScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) ? trimmed : `http://${trimmed}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    const cleanPath = parsed.pathname.replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
+    return `${parsed.origin}${cleanPath}`;
+  } catch {
+    return '';
+  }
+}
+
+function readStorage(key: string): string {
+  try {
+    if (typeof localStorage === 'undefined') return '';
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function readBuildBackendUrl(): string {
+  if (typeof __AUTOCLIP_BACKEND_URL__ === 'string' && __AUTOCLIP_BACKEND_URL__.trim()) {
+    return __AUTOCLIP_BACKEND_URL__.trim();
+  }
+  const winUrl = typeof window !== 'undefined' ? (window as any).__AUTOCLIP_BACKEND_URL__ : undefined;
+  return typeof winUrl === 'string' ? winUrl.trim() : '';
+}
+
 interface ApiConfig {
   baseUrl: string;
   port: number;
   isReady: boolean;
   crashed: boolean;
   lastError?: string;
+  backendOrigin: string;
+  accessToken: string;
+  isCapacitor: boolean;
 }
 
 class ApiConfigManager {
@@ -46,6 +103,9 @@ class ApiConfigManager {
     port: 0,
     isReady: false,
     crashed: false,
+    backendOrigin: '',
+    accessToken: '',
+    isCapacitor: false,
   };
   private listeners: Array<(config: ApiConfig) => void> = [];
 
@@ -65,8 +125,10 @@ class ApiConfigManager {
   }
 
   private async initializeConfig() {
+    const capacitor = isCapacitorRuntime();
     // 检查是否在 Tauri 环境中
     if (this.isTauriRuntime()) {
+      this.config = { ...this.config, isCapacitor: false };
       try {
         // 监听后端启动/崩溃事件
         const { listen } = await import('@tauri-apps/api/event');
@@ -86,18 +148,36 @@ class ApiConfigManager {
 
         // 尝试从全局变量获取配置
         if (!this.config.isReady && !this.config.crashed && (window as any).__BACKEND_BASE__) {
+          const rawBase = String((window as any).__BACKEND_BASE__);
           this.updateConfig({
-            baseUrl: (window as any).__BACKEND_BASE__,
-            port: this.extractPortFromUrl((window as any).__BACKEND_BASE__),
+            baseUrl: rawBase,
+            port: this.extractPortFromUrl(rawBase),
             isReady: true,
             crashed: false,
             lastError: undefined,
+            backendOrigin: rawBase.replace(/\/api\/v1\/?$/, ''),
           });
         }
       } catch (error) {
         console.warn('无法初始化 Tauri 事件监听:', error);
       }
+      return;
     }
+
+    const storedOrigin = normalizeBackendOrigin(readStorage(BACKEND_URL_STORAGE_KEY));
+    const envOrigin = normalizeBackendOrigin(readBuildBackendUrl());
+    const effectiveOrigin = storedOrigin || envOrigin;
+    const token = readStorage(BACKEND_TOKEN_STORAGE_KEY).trim();
+    this.updateConfig({
+      baseUrl: effectiveOrigin ? `${effectiveOrigin}/api/v1` : '/api/v1',
+      port: effectiveOrigin ? this.extractPortFromUrl(effectiveOrigin) : 0,
+      isReady: true,
+      crashed: false,
+      lastError: undefined,
+      backendOrigin: effectiveOrigin,
+      accessToken: token,
+      isCapacitor: capacitor,
+    });
   }
 
   /** Query current sidecar status from Tauri so early boot crashes are never missed. */
@@ -229,6 +309,89 @@ class ApiConfigManager {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     return `${this.config.baseUrl}${normalizedPath}`;
   }
+
+  isCapacitor(): boolean {
+    return this.config.isCapacitor || isCapacitorRuntime();
+  }
+
+  getBackendOrigin(): string {
+    if (this.config.backendOrigin) return this.config.backendOrigin;
+    if (/^https?:\/\//i.test(this.config.baseUrl)) {
+      return this.config.baseUrl.replace(/\/api\/v1\/?$/i, '');
+    }
+    return '';
+  }
+
+  hasConfiguredBackend(): boolean {
+    return Boolean(this.getBackendOrigin());
+  }
+
+  getAccessToken(): string {
+    return this.config.accessToken || '';
+  }
+
+  getAuthHeaders(): Record<string, string> {
+    const token = this.getAccessToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  appendTokenToUrl(url: string): string {
+    const token = this.getAccessToken();
+    if (!token || !url) return url;
+    const hashIdx = url.indexOf('#');
+    const withoutHash = hashIdx >= 0 ? url.slice(0, hashIdx) : url;
+    const hash = hashIdx >= 0 ? url.slice(hashIdx) : '';
+    const qIdx = withoutHash.indexOf('?');
+    const pathname = qIdx >= 0 ? withoutHash.slice(0, qIdx) : withoutHash;
+    const search = qIdx >= 0 ? withoutHash.slice(qIdx + 1) : '';
+    const params = new URLSearchParams(search);
+    params.set('token', token);
+    const qs = params.toString();
+    return `${pathname}${qs ? `?${qs}` : ''}${hash}`;
+  }
+
+  setBackendConnection(rawUrl: string, rawToken?: string): { baseUrl: string; backendOrigin: string; hasToken: boolean } {
+    const trimmedUrl = String(rawUrl || '').trim();
+    const origin = normalizeBackendOrigin(trimmedUrl);
+    if (trimmedUrl && !origin) {
+      throw new Error('Invalid backend URL');
+    }
+    const token = String(rawToken ?? this.config.accessToken ?? '').trim();
+    writeStorage(BACKEND_URL_STORAGE_KEY, origin);
+    writeStorage(BACKEND_TOKEN_STORAGE_KEY, token);
+
+    const effectiveOrigin = origin || normalizeBackendOrigin(readBuildBackendUrl());
+    const baseUrl = effectiveOrigin ? `${effectiveOrigin}/api/v1` : '/api/v1';
+    this.updateConfig({
+      baseUrl,
+      port: effectiveOrigin ? this.extractPortFromUrl(effectiveOrigin) : 0,
+      isReady: !this.isTauriRuntime() || this.config.isReady,
+      crashed: false,
+      lastError: undefined,
+      backendOrigin: effectiveOrigin,
+      accessToken: token,
+      isCapacitor: isCapacitorRuntime(),
+    });
+    return { baseUrl, backendOrigin: effectiveOrigin, hasToken: Boolean(token) };
+  }
+
+  resetBackendConnection(): { baseUrl: string; backendOrigin: string } {
+    writeStorage(BACKEND_URL_STORAGE_KEY, '');
+    writeStorage(BACKEND_TOKEN_STORAGE_KEY, '');
+    const envOrigin = normalizeBackendOrigin(readBuildBackendUrl());
+    const baseUrl = envOrigin ? `${envOrigin}/api/v1` : '/api/v1';
+    this.updateConfig({
+      baseUrl,
+      port: envOrigin ? this.extractPortFromUrl(envOrigin) : 0,
+      isReady: !this.isTauriRuntime() || this.config.isReady,
+      crashed: false,
+      lastError: undefined,
+      backendOrigin: envOrigin,
+      accessToken: '',
+      isCapacitor: isCapacitorRuntime(),
+    });
+    return { baseUrl, backendOrigin: envOrigin };
+  }
 }
 
 // 导出单例实例
@@ -238,3 +401,5 @@ export const apiConfigManager = ApiConfigManager.getInstance();
 export const isApiReady = () => apiConfigManager.isReady();
 export const waitForApiReady = (timeout?: number) => apiConfigManager.waitForReady(timeout);
 export const buildApiUrl = (path: string) => apiConfigManager.buildUrl(path);
+export const getApiAuthHeaders = () => apiConfigManager.getAuthHeaders();
+export const appendTokenToUrl = (url: string) => apiConfigManager.appendTokenToUrl(url);

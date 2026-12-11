@@ -1,15 +1,22 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap');
 
-/* ===== AutoClip · Calm Premium design tokens (see DESIGN.md) ===== */
+/* ===== AutoClip · Calm Premium (Light) & Obsidian Glass Studio (Dark) tokens ===== */
 :root{
   --ac-bg:#F6F5F3; --ac-card:#FFFFFF; --ac-ink:#1A1A19; --ac-sub:#6E6B66; --ac-muted:#A8A59F;
-  --ac-line:#EBE9E4; --ac-line-2:#F0EEEA; --ac-accent:#2D6BFF; --ac-thumb:#EEECE8; --ac-sel:#EFEDE9;
-  --ac-cta-bg:#1A1A19; --ac-cta-fg:#FFFFFF; --ac-ok:#5BB36A; --ac-error:#E66A5C; --ac-warn:#E6B23C;
-  --ac-font-sans:"Geist","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --ac-line:#EBE9E4; --ac-line-2:#F0EEEA; --ac-accent:#2D6BFF; --ac-accent-container:#2D6BFF;
+  --ac-secondary:#03b5d3; --ac-secondary-container:#03b5d3; --ac-tertiary:#5BB36A;
+  --ac-thumb:#EEECE8; --ac-sel:#EFEDE9;
+  --ac-surface-lowest:#EFECE8; --ac-surface-low:#F8F7F5; --ac-surface-high:#F2F0EC; --ac-surface-highest:#E8E5DF;
+  --ac-glass-bg:rgba(255,255,255,0.82); --ac-glass-border:rgba(235,233,228,0.85);
+  --ac-cta-bg:#1A1A19; --ac-cta-gradient:#1A1A19; --ac-cta-fg:#FFFFFF;
+  --ac-ok:#5BB36A; --ac-error:#E66A5C; --ac-warn:#E6B23C;
+  --ac-font-sans:"Inter","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --ac-font-display:"Outfit","Inter","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
   --ac-font-serif:"Instrument Serif",Georgia,serif;
   --ac-font-mono:"Geist Mono",ui-monospace,monospace;
   --ac-shadow:0 1px 2px rgba(26,26,25,.03), 0 8px 24px rgba(26,26,25,.05);
+  --ac-glow-primary:0 8px 24px -4px rgba(45,107,255,0.12);
   /* Motion Design System (Apple Spring + Material 3 Expressive) */
   --ac-ease-spring:cubic-bezier(0.22, 1, 0.36, 1);
   --ac-ease-snappy:cubic-bezier(0.2, 0.9, 0.3, 1.05);
@@ -24,10 +31,18 @@
   --ac-radius:16px; --ac-radius-sm:10px; --ac-radius-pill:999px;
 }
 [data-theme="dark"]{
-  --ac-bg:#19181A; --ac-card:#211F22; --ac-ink:#ECEAE6; --ac-sub:#A6A29B; --ac-muted:#76726C;
-  --ac-line:#2C2A2D; --ac-line-2:#232124; --ac-accent:#5A8BFF; --ac-thumb:#262428; --ac-sel:#2A282B;
-  --ac-cta-bg:#ECEAE6; --ac-cta-fg:#19181A;
-  --ac-shadow:0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.28);
+  --ac-bg:#11131a; --ac-card:#1d1f26; --ac-ink:#e1e2eb; --ac-sub:#cbc3d7; --ac-muted:#958ea0;
+  --ac-line:rgba(73, 68, 84, 0.35); --ac-line-2:rgba(73, 68, 84, 0.20);
+  --ac-accent:#d0bcff; --ac-accent-container:#a078ff;
+  --ac-secondary:#4cd7f6; --ac-secondary-container:#03b5d3;
+  --ac-tertiary:#4edea3; --ac-tertiary-container:#00a572;
+  --ac-thumb:#191b22; --ac-sel:#282a31;
+  --ac-surface-lowest:#0c0e14; --ac-surface-low:#191b22; --ac-surface-high:#282a31; --ac-surface-highest:#33353c;
+  --ac-glass-bg:rgba(29, 31, 38, 0.75); --ac-glass-border:rgba(73, 68, 84, 0.30);
+  --ac-cta-bg:#a078ff; --ac-cta-gradient:linear-gradient(135deg, #a078ff 0%, #03b5d3 100%); --ac-cta-fg:#ffffff;
+  --ac-ok:#4edea3; --ac-error:#ffb4ab; --ac-warn:#ffd166;
+  --ac-shadow:0 4px 20px rgba(0, 0, 0, 0.35), 0 0 1px rgba(208, 188, 255, 0.12);
+  --ac-glow-primary:0 8px 28px -4px rgba(160, 120, 255, 0.30);
 }
 html,body,#root{background:var(--ac-bg);color:var(--ac-ink);}
 body{font-family:var(--ac-font-sans);-webkit-font-smoothing:antialiased;}
@@ -481,9 +496,12 @@ body { font-family: var(--ac-font-sans) !important; }
 .ant-select-item { color: var(--ac-ink) !important; }
 .ant-select-item:hover { background-color: var(--ac-line-2) !important; }
 .ant-select-item-option-selected { background-color: var(--ac-line-2) !important; color: var(--ac-ink) !important; }
-/* 主按钮统一为墨色（见 DESIGN.md）；蓝色只做强调，不做按钮 */
-.ant-btn-primary { background-color: var(--ac-cta-bg) !important; border-color: var(--ac-cta-bg) !important; color: var(--ac-cta-fg) !important; box-shadow: none !important; }
-.ant-btn-primary:hover, .ant-btn-primary:focus { background-color: color-mix(in srgb, var(--ac-cta-bg) 86%, #fff) !important; border-color: color-mix(in srgb, var(--ac-cta-bg) 86%, #fff) !important; color: var(--ac-cta-fg) !important; transform: none !important; }
+/* 主按钮统一为品牌渐变/墨色；暗色模式启用 Obsidian Glass 渐变 */
+.ant-btn-primary { background: var(--ac-cta-gradient, var(--ac-cta-bg)) !important; border-color: transparent !important; color: var(--ac-cta-fg) !important; box-shadow: var(--ac-glow-primary) !important; }
+.ant-btn-primary:hover, .ant-btn-primary:focus { filter: brightness(1.08); color: var(--ac-cta-fg) !important; transform: translateY(-1px) !important; }
+[data-theme="dark"] .ant-card { background: var(--ac-glass-bg) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ac-glass-border) !important; }
+[data-theme="dark"] .ant-modal-content, [data-theme="dark"] .ant-modal-header { background: var(--ac-surface-low) !important; }
+[data-theme="dark"] .ant-select-dropdown { background: var(--ac-surface-high) !important; border-color: var(--ac-glass-border) !important; }
 .ant-btn-default { background-color: var(--ac-card) !important; border-color: var(--ac-line) !important; color: var(--ac-ink) !important; }
 .ant-form-item-label > label { color: var(--ac-ink) !important; }
 /* 分段控件（时间/评分）高亮：墨色，不用蓝 */

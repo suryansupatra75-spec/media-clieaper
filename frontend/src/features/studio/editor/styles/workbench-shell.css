@@ -5,22 +5,24 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--ac-bg);
+  background: var(--ac-surface-lowest, var(--ac-bg));
   color: var(--ac-ink);
   overflow: hidden;
 }
 
 /* 52px Single-Row Immersive EditorTopbar */
 .studio-wb-topbar {
-  height: 52px;
+  height: calc(52px + env(safe-area-inset-top, 0px));
   flex: none;
-  padding: 0 16px;
+  padding: env(safe-area-inset-top, 0px) 16px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--ac-card);
-  border-bottom: 1px solid var(--ac-line);
+  background: var(--ac-glass-bg, var(--ac-card));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ac-glass-border, var(--ac-line));
   z-index: 30;
 }
 

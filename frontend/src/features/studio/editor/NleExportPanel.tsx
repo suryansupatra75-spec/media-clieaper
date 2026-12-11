@@ -9,7 +9,7 @@ import {
   type NleDestinations,
   type NleFormat,
 } from '../api'
-import { isDesktopDownload, revealInFolder, saveLocalFile } from '../nativeDownload'
+import { isCapacitorDownload, isDesktopDownload, openMobileDownload, revealInFolder, saveLocalFile } from '../nativeDownload'
 import type { Draft } from '../types'
 
 interface NleOption {
@@ -63,6 +63,10 @@ interface Props {
 }
 
 function triggerBrowserDownload(url: string, filename: string) {
+  if (isCapacitorDownload?.()) {
+    void openMobileDownload?.(url)
+    return
+  }
   const link = document.createElement('a')
   link.href = url
   link.download = filename

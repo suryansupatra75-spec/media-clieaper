@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { Layout } from 'antd'
-import { SkeletonGrid } from './ui'
+import { Icon, SkeletonGrid } from './ui'
+import { t } from './i18n'
+import { useProjectStore } from './store/useProjectStore'
 import './styles/motion-pages.css'
 import HomePage from './pages/HomePage'
 import SettingsReturnListener from './features/studio/SettingsReturnListener'
@@ -52,6 +54,60 @@ function SponsorPromoHost() {
   return null
 }
 
+function MobileBottomNav() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const projects = useProjectStore((s) => s.projects)
+  const isHome = location.pathname === '/'
+  const isSettings = location.pathname === '/settings'
+  const isStudio = !isHome && !isSettings
+
+  const openStudio = () => {
+    const projectMatch = location.pathname.match(/^\/project\/([^/]+)/)
+    if (projectMatch?.[1]) {
+      navigate(`/project/${projectMatch[1]}`)
+      return
+    }
+    if (projects.length > 0) {
+      navigate(`/project/${projects[0].id}`)
+      return
+    }
+    navigate('/')
+  }
+
+  return (
+    <nav className="ac-mobile-nav" aria-label={t('项目')}>
+      <button
+        type="button"
+        className="ac-mobile-nav-item"
+        aria-current={isHome ? 'page' : undefined}
+        onClick={() => navigate('/')}
+      >
+        <Icon.Home size={18} />
+        <span>{t('项目')}</span>
+      </button>
+      <button
+        type="button"
+        className="ac-mobile-nav-item"
+        aria-current={isStudio ? 'page' : undefined}
+        onClick={openStudio}
+      >
+        <Icon.Film size={18} />
+        <span>{t('studio.workbench.view_studio')}</span>
+      </button>
+      <button
+        type="button"
+        className="ac-mobile-nav-item"
+        aria-current={isSettings ? 'page' : undefined}
+        onClick={() => navigate('/settings')}
+      >
+        <Icon.Settings size={18} />
+        <span>{t('设置')}</span>
+      </button>
+    </nav>
+  )
+}
+
 function App() {
   console.log('🎬 App组件已加载');
   const location = useLocation()
@@ -62,7 +118,12 @@ function App() {
 
   return (
     <UpdateProvider>
-      <Layout>
+      <Layout style={{ position: 'relative', minHeight: '100vh' }}>
+        <div className="ac-ambient-orbs" aria-hidden="true">
+          <div className="ac-ambient-orb ac-ambient-orb--primary" />
+          <div className="ac-ambient-orb ac-ambient-orb--secondary" />
+          <div className="ac-ambient-orb ac-ambient-orb--tertiary" />
+        </div>
         {!inStudioWorkbench && <Header />}
         <SponsorPromoHost />
         <SettingsReturnListener />
@@ -71,7 +132,7 @@ function App() {
         <KeepAwakeGuard />
         <BackendCrashBanner />
         <ToastHost />
-        <Content>
+        <Content style={{ position: 'relative', zIndex: 1 }}>
           <Suspense fallback={<RouteFallback />}>
             <div key={location.pathname} className="ac-route-stage">
               <Routes>
@@ -88,6 +149,7 @@ function App() {
             </div>
           </Suspense>
         </Content>
+        {!inStudioWorkbench && <MobileBottomNav />}
       </Layout>
     </UpdateProvider>
   )

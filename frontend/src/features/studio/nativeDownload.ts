@@ -1,7 +1,33 @@
-import { apiConfigManager } from '../../utils/apiConfig'
+import { apiConfigManager, isCapacitorRuntime } from '../../utils/apiConfig'
 
 export function isDesktopDownload() {
   return typeof window !== 'undefined' && !!((window as any).__TAURI__ || (window as any).__TAURI_INTERNALS__)
+}
+
+export function isCapacitorDownload() {
+  return !isDesktopDownload() && isCapacitorRuntime()
+}
+
+/** Open an authenticated media/artifact download URL in Capacitor's system browser or fallback link. */
+export async function openMobileDownload(url: string): Promise<void> {
+  const signedUrl = apiConfigManager.appendTokenToUrl ? apiConfigManager.appendTokenToUrl(url) : url
+  if (isCapacitorDownload()) {
+    try {
+      const { Browser } = await import('@capacitor/browser')
+      await Browser.open({ url: signedUrl })
+      return
+    } catch (error) {
+      console.warn('Capacitor Browser.open download fallback:', error)
+    }
+  }
+  const a = document.createElement('a')
+  a.href = signedUrl
+  a.download = ''
+  a.target = '_blank'
+  a.rel = 'noopener noreferrer'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
 }
 
 /** Save any file the local backend serves (name from its Content-Disposition) to the native export destination. */

@@ -321,9 +321,9 @@ export default function HomePage() {
                    <div className="ac-empty"><b>{t("没有找到匹配的项目")}</b></div>
                  )
                ) : (
-                 <div style={{
+                 <div className="ac-stagger-grid" style={{
                    display: 'grid',
-                   gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                   gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
                    gap: '24px',
                    justifyContent: 'start'
                  }}>

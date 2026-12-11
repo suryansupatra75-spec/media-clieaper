@@ -6,7 +6,7 @@ import { openExternalLink } from '../../utils/externalLinks'
 import { studioApi } from './api'
 import { useOutputLanguages } from './outputLanguages'
 import { copyText } from './outputShare'
-import { isDesktopDownload, revealInFolder, saveLocalFile, saveStudioExport } from './nativeDownload'
+import { isCapacitorDownload, isDesktopDownload, openMobileDownload, revealInFolder, saveLocalFile, saveStudioExport } from './nativeDownload'
 import type { OutputVariant, PostCopy, RenderJob } from './types'
 import { ExportCoverButton } from './ExportCover'
 import { studioDownloadRequested, observeStudioDownload, type VariantProperties } from '../../analytics/studio'
@@ -118,8 +118,13 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         requestDownload: artifact => studioDownloadRequested(projectId, variant.render_job_id, { ...analytics, strategy_id: variant.strategy_id, artifact_type: artifact }),
         observeDownload: (action, artifact) => observeStudioDownload(action, projectId, variant.render_job_id, { ...analytics, strategy_id: variant.strategy_id, artifact_type: artifact }),
         openBrowser: kind => {
+          const href = kind === 'video' ? studioApi.video(projectId, variant.render_job_id!, true) : (coverUrl || '')
+          if (isCapacitorDownload?.()) {
+            void openMobileDownload?.(href)
+            return
+          }
           const link = document.createElement('a')
-          link.href = kind === 'video' ? studioApi.video(projectId, variant.render_job_id!, true) : (coverUrl || '')
+          link.href = href
           link.download = ''
           document.body.appendChild(link)
           link.click()
@@ -166,8 +171,13 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         revealVideo: revealInFolder,
         downloadInBrowser: () => {
           studioDownloadRequested(projectId, renderJobId, { ...analytics, strategy_id: variant.strategy_id, artifact_type: 'video' })
+          const href = studioApi.video(projectId, renderJobId, true)
+          if (isCapacitorDownload?.()) {
+            void openMobileDownload?.(href)
+            return
+          }
           const link = document.createElement('a')
-          link.href = studioApi.video(projectId, renderJobId, true)
+          link.href = href
           link.download = ''
           document.body.appendChild(link)
           link.click()

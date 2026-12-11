@@ -66,7 +66,10 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
       const pollDownloadProgress = async () => {
         try {
           console.log(`轮询下载进度: ${projectId}`)
-          const response = await fetch(apiConfigManager.buildUrl(`/projects/${projectId}`))
+          const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
+          const response = await fetch(apiConfigManager.buildUrl(`/projects/${projectId}`), {
+            headers: authHeaders,
+          })
           if (cancelled || !response.ok) {
             if (!cancelled && !response.ok) {
               console.error('获取项目数据失败:', response.status, response.statusText)

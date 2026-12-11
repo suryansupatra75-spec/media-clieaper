@@ -26,35 +26,54 @@ const Header: React.FC = () => {
   return (
     <AntHeader
       style={{
-        padding: '0 clamp(12px, 4vw, 56px)',
+        padding: 'env(safe-area-inset-top, 0px) clamp(12px, 4vw, 56px) 0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        height: '64px',
+        height: 'calc(64px + env(safe-area-inset-top, 0px))',
         lineHeight: 'normal',
         overflow: 'visible',
         position: 'sticky',
         top: 0,
         zIndex: 1000,
-        backdropFilter: 'blur(10px)',
-        background: 'color-mix(in srgb, var(--ac-bg) 78%, transparent)',
-        borderBottom: '1px solid var(--ac-line-2)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        background: 'var(--ac-glass-bg, color-mix(in srgb, var(--ac-bg) 78%, transparent))',
+        borderBottom: '1px solid var(--ac-glass-border, var(--ac-line-2))',
       }}
     >
-      {/* Wordmark — serif, italic "Clip" */}
+      {/* Wordmark — Stitch Obsidian Studio badge + serif/display */}
       <div
-        style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+        style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
         onClick={() => navigate('/')}
       >
         <span
+          aria-hidden="true"
           style={{
-            fontFamily: 'var(--ac-font-serif)',
-            fontSize: '26px',
-            color: 'var(--ac-ink)',
-            letterSpacing: '0.3px',
+            width: '32px',
+            height: '32px',
+            borderRadius: '10px',
+            background: 'var(--ac-cta-gradient, var(--ac-cta-bg))',
+            color: 'var(--ac-cta-fg)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: 'var(--ac-glow-primary)',
+            flexShrink: 0,
           }}
         >
-          Auto<em style={{ fontStyle: 'italic' }}>Clip</em>
+          <Icon.Spark size={16} />
+        </span>
+        <span
+          style={{
+            fontFamily: 'var(--ac-font-display)',
+            fontSize: '20px',
+            fontWeight: 700,
+            color: 'var(--ac-ink)',
+            letterSpacing: '-0.02em',
+          }}
+        >
+          Auto<em style={{ fontStyle: 'italic', color: 'var(--ac-accent)' }}>Clip</em>
         </span>
       </div>
 

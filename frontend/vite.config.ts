@@ -42,10 +42,11 @@ export default defineConfig(({ mode, command }) => {
     ],
     define: {
       'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+      '__AUTOCLIP_BACKEND_URL__': JSON.stringify(env.VITE_BACKEND_URL || ''),
     },
     base: isProduction ? './' : '/', // 生产环境使用相对路径
     optimizeDeps: {
-      include: ['@tauri-apps/api', '@tauri-apps/api/dialog']
+      include: ['@tauri-apps/api']
     },
     build: {
       sourcemap: uploadSourceMaps ? 'hidden' : false,

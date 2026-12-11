@@ -42,7 +42,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ac-ink);
+  background: var(--ac-secondary, var(--ac-ink));
   flex: none;
   animation: ac-card-pulse 1.8s ease-in-out infinite;
 }
@@ -61,7 +61,7 @@
 .ac-card-progress-pct {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--ac-ink);
+  color: var(--ac-secondary, var(--ac-ink));
   font-variant-numeric: tabular-nums;
   flex: none;
 }
@@ -76,7 +76,7 @@
 .ac-card-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--ac-ink);
+  background: var(--ac-cta-gradient, var(--ac-ink));
   transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ac-card-progress-track.is-indeterminate .ac-card-progress-fill {

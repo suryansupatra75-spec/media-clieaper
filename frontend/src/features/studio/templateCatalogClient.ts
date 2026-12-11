@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getLocale } from '../../i18n'
-import { buildApiUrl, isApiReady, waitForApiReady } from '../../utils/apiConfig'
+import { apiConfigManager, buildApiUrl, isApiReady, waitForApiReady } from '../../utils/apiConfig'
 import { HTML_TEMPLATE_CHOICES } from './editingStyle'
 
 export type LocalizedCopy = {
@@ -89,11 +89,14 @@ async function ensureApi(): Promise<void> {
   }
 }
 
+const authHeaders = () => apiConfigManager?.getAuthHeaders?.() ?? {}
+const withToken = (url: string) => (apiConfigManager?.appendTokenToUrl ? apiConfigManager.appendTokenToUrl(url) : url)
+
 export function resolveTemplateAssetUrl(url: string | null | undefined): string | null {
   if (!url) return null
   if (/^https?:\/\//i.test(url)) return url
-  if (url.startsWith('/api/v1/')) return buildApiUrl(url.slice('/api/v1'.length))
-  return buildApiUrl(url)
+  if (url.startsWith('/api/v1/')) return withToken(buildApiUrl(url.slice('/api/v1'.length)))
+  return withToken(buildApiUrl(url))
 }
 
 export function resolveLocalizedCopy(copy: LocalizedCopy | undefined, locale: string, fallback = ''): string {
@@ -122,7 +125,7 @@ export async function fetchTemplateCatalog(force = false): Promise<TemplateCatal
     try {
       await ensureApi()
       const locale = encodeURIComponent(getLocale())
-      const res = await fetch(buildApiUrl(`/studio/templates?locale=${locale}`))
+      const res = await fetch(buildApiUrl(`/studio/templates?locale=${locale}`), { headers: authHeaders() })
       if (!res.ok) return currentItems
       const data = await res.json() as TemplateCatalogResponse
       return applyResponse(data)
@@ -139,7 +142,7 @@ export async function fetchTemplateCatalog(force = false): Promise<TemplateCatal
 export async function syncTemplateCatalog(): Promise<TemplateCatalogItem[]> {
   await ensureApi()
   const locale = encodeURIComponent(getLocale())
-  const res = await fetch(buildApiUrl(`/studio/templates/sync?force=true&locale=${locale}`), { method: 'POST' })
+  const res = await fetch(buildApiUrl(`/studio/templates/sync?force=true&locale=${locale}`), { method: 'POST', headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'sync failed')
@@ -149,7 +152,7 @@ export async function syncTemplateCatalog(): Promise<TemplateCatalogItem[]> {
 
 export async function installRemoteTemplate(templateId: string): Promise<TemplateCatalogItem[]> {
   await ensureApi()
-  const res = await fetch(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}/install`), { method: 'POST' })
+  const res = await fetch(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}/install`), { method: 'POST', headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'install failed')
@@ -159,7 +162,7 @@ export async function installRemoteTemplate(templateId: string): Promise<Templat
 
 export async function uninstallUserTemplate(templateId: string): Promise<TemplateCatalogItem[]> {
   await ensureApi()
-  const res = await fetch(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}`), { method: 'DELETE' })
+  const res = await fetch(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}`), { method: 'DELETE', headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'uninstall failed')
@@ -171,7 +174,7 @@ export async function importLocalTemplateArchive(file: File): Promise<{ installe
   await ensureApi()
   const body = new FormData()
   body.append('archive', file, file.name || 'template.zip')
-  const res = await fetch(buildApiUrl('/studio/templates/import'), { method: 'POST', body })
+  const res = await fetch(buildApiUrl('/studio/templates/import'), { method: 'POST', body, headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'import failed')
@@ -214,7 +217,7 @@ export type CloneJobState = {
 export async function fetchCloneReadiness(): Promise<{ vision_capable: boolean; model: string }> {
   try {
     await ensureApi()
-    const res = await fetch(buildApiUrl('/studio/templates/clone/readiness'))
+    const res = await fetch(buildApiUrl('/studio/templates/clone/readiness'), { headers: authHeaders() })
     if (!res.ok) return { vision_capable: false, model: '' }
     return await res.json()
   } catch {
@@ -236,7 +239,7 @@ export async function startTemplateClone(opts: {
   body.append('depth_mode', opts.depthMode || 'auto')
   if (opts.file) body.append('file', opts.file, opts.file.name || 'reference.mp4')
   if (opts.previewFile) body.append('preview_file', opts.previewFile, opts.previewFile.name || 'preview.mp4')
-  const res = await fetch(buildApiUrl('/studio/templates/clone'), { method: 'POST', body })
+  const res = await fetch(buildApiUrl('/studio/templates/clone'), { method: 'POST', body, headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'clone failed')
@@ -246,7 +249,7 @@ export async function startTemplateClone(opts: {
 
 export async function getTemplateCloneJob(jobId: string): Promise<CloneJobState> {
   await ensureApi()
-  const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}`))
+  const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}`), { headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'poll failed')
@@ -261,7 +264,7 @@ export async function refineTemplateClone(
   await ensureApi()
   const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}/refine`), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({
       variable_overrides: opts.variableOverrides ?? null,
       instruction: opts.instruction ?? '',
@@ -276,7 +279,7 @@ export async function refineTemplateClone(
 
 export async function revertTemplateClone(jobId: string): Promise<CloneJobState> {
   await ensureApi()
-  const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}/revert`), { method: 'POST' })
+  const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}/revert`), { method: 'POST', headers: authHeaders() })
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}))
     throw new Error(detail?.detail || 'revert failed')
@@ -291,7 +294,7 @@ export async function saveTemplateClone(
   await ensureApi()
   const res = await fetch(buildApiUrl(`/studio/templates/clone/${encodeURIComponent(jobId)}/save`), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({ name_zh: opts.nameZh ?? null, name_en: opts.nameEn ?? null }),
   })
   if (!res.ok) {
@@ -309,7 +312,7 @@ export async function updateTemplateVars(
   await ensureApi()
   const res = await fetch(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}/vars`), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({ vars }),
   })
   if (!res.ok) {
@@ -323,7 +326,7 @@ export async function updateTemplateVars(
 }
 
 export function exportTemplateUrl(templateId: string): string {
-  return buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}/export`)
+  return withToken(buildApiUrl(`/studio/templates/${encodeURIComponent(templateId)}/export`))
 }
 
 export function resetTemplateCatalogForTests(): void {

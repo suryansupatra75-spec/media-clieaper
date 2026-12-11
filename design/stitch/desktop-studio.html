@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AutoClip AI — Studio Overview</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#001f26",
+            "inverse-primary": "#6d3bd7",
+            "tertiary-container": "#00a572",
+            "on-error-container": "#ffdad6",
+            "secondary-container": "#03b5d3",
+            "primary": "#d0bcff",
+            "on-secondary-container": "#00424e",
+            "secondary-fixed": "#acedff",
+            "on-secondary": "#003640",
+            "primary-fixed": "#e9ddff",
+            "on-error": "#690005",
+            "surface-tint": "#d0bcff",
+            "surface-container-lowest": "#0c0e14",
+            "surface-dim": "#11131a",
+            "on-tertiary": "#003824",
+            "background": "#11131a",
+            "on-secondary-fixed-variant": "#004e5c",
+            "surface-container-highest": "#33353c",
+            "tertiary": "#4edea3",
+            "surface-container-low": "#191b22",
+            "on-tertiary-fixed": "#002113",
+            "surface": "#11131a",
+            "primary-fixed-dim": "#d0bcff",
+            "surface-container-high": "#282a31",
+            "surface-container": "#1d1f26",
+            "on-background": "#e1e2eb",
+            "on-primary-container": "#340080",
+            "on-surface-variant": "#cbc3d7",
+            "on-surface": "#e1e2eb",
+            "tertiary-fixed": "#6ffbbe",
+            "error": "#ffb4ab",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#5516be",
+            "on-primary": "#3c0091",
+            "on-primary-fixed": "#23005c",
+            "inverse-surface": "#e1e2eb",
+            "outline-variant": "#494454",
+            "secondary-fixed-dim": "#4cd7f6",
+            "primary-container": "#a078ff",
+            "on-tertiary-fixed-variant": "#005236",
+            "secondary": "#4cd7f6",
+            "surface-variant": "#33353c",
+            "on-tertiary-container": "#00311f",
+            "inverse-on-surface": "#2e3037",
+            "surface-bright": "#373940",
+            "outline": "#958ea0",
+            "tertiary-fixed-dim": "#4edea3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "display-lg-mobile": ["Outfit"],
+            "label-md": ["Inter"],
+            "headline-lg": ["Outfit"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Outfit"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes float-orb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.06); }
+    }
+    @keyframes float-orb-reverse {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-20px, 16px) scale(0.95); }
+    }
+    .animate-orb-1 { animation: float-orb 14s ease-in-out infinite; }
+    .animate-orb-2 { animation: float-orb-reverse 18s ease-in-out infinite; }
+
+    /* Custom subtle scrollbars for studio panels */
+    .studio-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .studio-scroll::-webkit-scrollbar-track { background: transparent; }
+    .studio-scroll::-webkit-scrollbar-thumb { background: rgba(203, 195, 215, 0.16); border-radius: 9999px; }
+    .studio-scroll::-webkit-scrollbar-thumb:hover { background: rgba(208, 188, 255, 0.35); }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container/40 selection:text-on-surface overflow-x-hidden min-h-screen flex flex-col">
+<!-- Ambient Background Glow Orbs -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="animate-orb-1 absolute -top-32 -left-24 w-96 h-96 rounded-full bg-primary-container/15 blur-3xl"></div>
+<div class="animate-orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-secondary-container/10 blur-3xl"></div>
+<div class="animate-orb-1 absolute -bottom-32 left-1/3 w-80 h-80 rounded-full bg-tertiary-container/10 blur-3xl"></div>
+</div>
+<!-- Top Studio Header Bar (Shared Component: TopNavBar) -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-low/75 backdrop-blur-md border-b border-outline-variant/20 shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-6 py-3 gap-4">
+<!-- Left: Brand Logo, Breadcrumb & Live GPU Status -->
+<div class="flex items-center gap-4 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center shadow-lg shadow-primary-container/25 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-on-surface text-[20px]">auto_awesome</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-on-surface tracking-tight">AutoClip AI</span>
+</a>
+<span class="text-outline-variant/60 hidden sm:inline">/</span>
+<nav class="hidden md:flex items-center gap-2 min-w-0">
+<a class="text-primary dark:text-primary font-semibold font-label-lg text-label-lg truncate hover:underline" href="#">Podcast Ep. 42 — Viral Cuts</a>
+</nav>
+<!-- Live Server Online • GPU Ready Pill -->
+<div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary/10 border border-tertiary/25 shrink-0">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-tertiary">Server Online • GPU Ready</span>
+</div>
+</div>
+<!-- Right: Quick-Import Bar, Export All CTA, Icon Actions, Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<!-- Video URL Quick-Import Bar -->
+<div class="hidden lg:flex items-center bg-surface-container-lowest/80 border border-outline-variant/30 focus-within:border-secondary focus-within:ring-1 focus-within:ring-secondary/40 rounded-full pl-3.5 pr-1.5 py-1 w-72 transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] mr-2">link</span>
+<input class="bg-transparent border-0 p-0 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:ring-0 w-full" placeholder="Paste YouTube or Podcast URL..." type="text"/>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-sm text-label-sm transition-colors shrink-0" type="button">
+            Import
+          </button>
+</div>
+<!-- Trailing Primary Action -->
+<button class="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-on-surface font-label-lg text-label-lg font-semibold shadow-lg shadow-primary-container/25 hover:brightness-110 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Export All Clips</span>
+</button>
+<!-- Trailing Icon Actions -->
+<button aria-label="notifications" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200 relative" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<button aria-label="settings" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+<!-- Profile Avatar -->
+<button class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant/40 hover:border-primary transition-colors shrink-0" type="button">
+<img class="w-full h-full object-cover" data-alt="Close-up portrait of a modern content creator and video editor wearing sleek dark studio headphones in a dimly lit room. Ambient electric violet and cyan rim lighting reflects off their face against a blurred obsidian glassmorphic background, capturing a focused and creative studio aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBetng9R5THxxHj31aPEEpO5C4UxS4YIMy1PmIrNM6UU6gDppMzuiserPnJ_hgA2fLD-UHe74xubGI3d0IHmxAurj5qFj7BlC_UbA1t4bZOA13IL-jJ4kAzq979vdEo1UX_ebenDfOxm2iDJSoloagWA1-2D82fcywOH2PzasUShqHGBIHkc5sGlqXDh_iRL4QwSSJ_FTOViofvFYmSAHUonhrS7hRu223ioSdzjkqcUmMAncvVaf5WDgPGR3AuGg"/>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Three-Pane Desktop Studio Workspace -->
+<main class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1920px] w-full mx-auto">
+<!-- 1. LEFT SIDEBAR: Source & Ranked Clips Bin (3 cols on lg) -->
+<aside class="lg:col-span-3 flex flex-col bg-surface-container-low/75 backdrop-blur-md border border-outline-variant/25 rounded-xl overflow-hidden shadow-lg shadow-surface-container-lowest/50">
+<!-- Bin Header -->
+<div class="p-4 border-b border-outline-variant/20 flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">AI Ranked Clips</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12 viral moments detected</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary-container/20 border border-primary/30 text-primary font-label-sm text-label-sm">
+          Top Picks
+        </span>
+</div>
+<!-- Filter Pills -->
+<div class="px-4 py-2.5 border-b border-outline-variant/15 flex items-center gap-2 overflow-x-auto studio-scroll">
+<button class="px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline-variant/30 shrink-0" type="button">All (12)</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-lowest/60 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm border border-outline-variant/20 shrink-0" type="button">Hook &gt; 90</button>
+<button class="px-3 py-1 rounded-full bg-surface-container-lowest/60 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm border border-outline-variant/20 shrink-0" type="button">Under 45s</button>
+</div>
+<!-- Ranked Clip Cards List -->
+<div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-3" id="clips-bin">
+<!-- Clip Card 1 (Active) -->
+<button class="clip-card w-full text-left p-3 rounded-xl bg-surface-container-high/80 border border-primary/60 shadow-md shadow-primary-container/15 transition-all group" data-caption="THE SECRET NOBODY TELLS YOU..." data-clip-id="1" data-duration="00:38" data-title="The Secret Nobody Tells You About AI" type="button">
+<div class="flex gap-3">
+<div class="relative w-16 h-24 rounded-lg overflow-hidden shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Vertical 9:16 video thumbnail of a charismatic podcast host speaking passionately into a broadcast microphone inside a dark, moody recording studio. Subtle neon violet and cyan LED light strips illuminate the acoustic foam background, matching a sleek obsidian glassmorphic UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6X0T02b8kZLam93Vqpjg6REgAAdgGAT-YmnnGQy5IqOBRupu-Js_R8BEAoixl87tkC8t_iivyHUSOLwnVt57cnBxB6ZjIUBIQBTtigfnmMeJQtHLo-K-WbcNLdomstH9RWXp1mr3qsY2Qg_uaTeamPeywRqyfs7OhJrL8KgLbLNanXF0OZKbRQ9hos7LMYVdMD1-1GWs31cU2DTA9JE5tZBy1qfGzv4ypgoHOXbb1uzDyctsklLygztq07Dy3lw"/>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-surface-container-lowest/85 text-on-surface font-label-sm text-label-sm">00:38</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-primary-container/30 to-secondary-container/30 border border-primary/40 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">local_fire_department</span>
+                    Hook 96
+                  </span>
+<span class="material-symbols-outlined text-primary text-[18px]">equalizer</span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface line-clamp-2 leading-snug">The Secret Nobody Tells You About AI</h3>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Viral Hook</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-secondary font-label-sm text-label-sm border border-secondary/20">AI &amp; Tech</span>
+</div>
+</div>
+</div>
+</button>
+<!-- Clip Card 2 -->
+<button class="clip-card w-full text-left p-3 rounded-xl bg-surface-container/50 hover:bg-surface-container-high/60 border border-outline-variant/20 hover:border-outline-variant/40 transition-all group" data-caption="99% OF CREATORS QUIT RIGHT HERE..." data-clip-id="2" data-duration="00:44" data-title="Why 99% of Creators Burn Out in Year 1" type="button">
+<div class="flex gap-3">
+<div class="relative w-16 h-24 rounded-lg overflow-hidden shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Vertical 9:16 video frame of two podcast guests engaged in an intense, thoughtful conversation across a dark studio table with professional condenser microphones. Atmospheric deep obsidian shadows and soft cyan rim lighting create a cinematic creator studio look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtLyb2drBdpDEOHxU9PhiGpnr2AGfmVv0w5C-I0Iq8iEh33WHE13PownrnI2aFfiGyzcz_io_LRACYoTH9DOQIo5hi069fr_KhyXVU9RnuorFvKHnRMBi9_kYN9pll5NjxKR_uQs4Z1Tuw-LDr_y6i4xx5ahds7znhgzlV9gN53eYRnJUEUK9sxPaYftJxc02hWPqgP-kpTEGz3QQw0qcpIVz-U9MI6m4Pol0cjamZo2_DgA6EdccQNBIq74BWUQ"/>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-surface-container-lowest/85 text-on-surface font-label-sm text-label-sm">00:44</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container/20 border border-secondary/30 text-secondary font-label-sm text-label-sm">
+                    Hook 91
+                  </span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface line-clamp-2 leading-snug">Why 99% of Creators Burn Out in Year 1</h3>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Storytelling</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Mindset</span>
+</div>
+</div>
+</div>
+</button>
+<!-- Clip Card 3 -->
+<button class="clip-card w-full text-left p-3 rounded-xl bg-surface-container/50 hover:bg-surface-container-high/60 border border-outline-variant/20 hover:border-outline-variant/40 transition-all group" data-caption="USE THIS 3-SECOND RETENTION TRICK..." data-clip-id="3" data-duration="00:29" data-title="3-Second Editing Trick for Retention" type="button">
+<div class="flex gap-3">
+<div class="relative w-16 h-24 rounded-lg overflow-hidden shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Vertical 9:16 video frame showing a creator gesturing with hands while explaining a video editing workflow in a modern dark-room studio. Electric violet ambient lighting glows softly behind acoustic panels, maintaining a sleek obsidian glassmorphic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxuPj_k2Ea685FKe514xludkfUYA32XWqyqREXO6MgE2iXu7IBlmQoV6oWBlk3P2eciYyt7XZFLuy0F-1rnYx9MdECIj33S3th1uRtQ05yyqcqS3xV7mpM0WQvg8RQxViQbv3LN_4Iy3F_d3BBmANo-pTW7AWZdLDpm-V5qZ4yEJ4FhUKLrpEClzquOgJyuvKyaDJFIiPd3Jb5g3ZL1TuUeidTAUtxixbLW7Z_KSO3pxTpQL7P9gpLre7XJ292Gg"/>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-surface-container-lowest/85 text-on-surface font-label-sm text-label-sm">00:29</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container/20 border border-tertiary/30 text-tertiary font-label-sm text-label-sm">
+                    Hook 88
+                  </span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface line-clamp-2 leading-snug">3-Second Editing Trick for Retention</h3>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Quick Tip</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Growth</span>
+</div>
+</div>
+</div>
+</button>
+<!-- Clip Card 4 -->
+<button class="clip-card w-full text-left p-3 rounded-xl bg-surface-container/50 hover:bg-surface-container-high/60 border border-outline-variant/20 hover:border-outline-variant/40 transition-all group" data-caption="AUDIO CLARITY BEATS 4K VIDEO..." data-clip-id="4" data-duration="00:52" data-title="How Algorithms Rank Short-Form Audio" type="button">
+<div class="flex gap-3">
+<div class="relative w-16 h-24 rounded-lg overflow-hidden shrink-0 border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="Vertical 9:16 close-up shot of a podcast host leaning toward a studio boom mic in a dark obsidian room with subtle cyan and violet rim lights, evoking a high-precision digital audio and video production suite." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIyI9y86FXSO_Ucv_281DknOmjSwyemnHgxdZdtPnBXzHmJLgfh24zXK6dbehk1_0onlC9cg8hS-n_IRqcJfFMjpLZucXCtDbLTtKZzKkL5kBY_4aK0_YoeB8MzJdR7Wo38J5toZ-vqc-665yZR7M_GcEopNl9b3qe5KFpfqUe4V2r_FOpspn_6JGwbyWTh4AzzNolJC_ZFVnJcNmBVFbppkqg9MPagGiIjt0O-p-8QPSpkz0fK9Rj6n7Qt2gLzg"/>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-surface-container-lowest/85 text-on-surface font-label-sm text-label-sm">00:52</div>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest border border-outline-variant/30 text-on-surface-variant font-label-sm text-label-sm">
+                    Hook 84
+                  </span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface line-clamp-2 leading-snug">How Algorithms Rank Short-Form Audio</h3>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm border border-outline-variant/20">Deep Dive</span>
+</div>
+</div>
+</div>
+</button>
+</div>
+</aside>
+<!-- 2. CENTER CANVAS: 9:16 Video Preview Stage + Multi-Track Timeline (6 cols on lg) -->
+<section class="lg:col-span-6 flex flex-col gap-4 min-w-0">
+<!-- Top Preview Stage Card -->
+<div class="flex-1 bg-surface-container-low/75 backdrop-blur-md border border-outline-variant/25 rounded-xl p-4 flex flex-col items-center justify-between shadow-lg shadow-surface-container-lowest/50 relative overflow-hidden">
+<!-- Stage Top Bar -->
+<div class="w-full flex items-center justify-between gap-2 mb-3">
+<div class="flex items-center gap-2 min-w-0">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest/80 border border-outline-variant/25 font-label-sm text-label-sm text-secondary">9:16 Vertical</span>
+<span class="font-label-lg text-label-lg text-on-surface truncate" id="stage-clip-title">The Secret Nobody Tells You About AI</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest/70 hover:bg-surface-container-high border border-outline-variant/20 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">grid_on</span>
+              Safe Zones
+            </button>
+</div>
+</div>
+<!-- 9:16 Vertical Video Frame -->
+<div class="relative w-full max-w-[270px] aspect-[9/16] rounded-xl overflow-hidden border border-outline-variant/40 shadow-2xl shadow-primary-container/15 bg-surface-container-lowest group">
+<img class="w-full h-full object-cover" data-alt="Crisp 9:16 vertical podcast studio video frame featuring a charismatic creator speaking into a broadcast microphone. The dark obsidian studio background is accented with glowing electric violet and cyan LED rim lighting, creating a high-contrast, modern glassmorphic creator aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBV2kB7dkOy2ahDEMGPog0Q1WG_r1SNcXZlXgHlt4on90pbQOInEjGafGqsGFjrH63P7m5nkxCq72FAH_IrPWWK9d6vMEFh5KUJHr2vouUMQ7pZJLn82bCpLva623agcK-q7FYKV4NVyitTq9DaQmQByu8AVMeM12mo6FqY_mfLd-9mpKohGmbNnsE_adbcgt7BZaLBQt3Wf6Pqf1IUL1PsDKAAWsvmAg07-0ucyDIOGtOth71rRCYcUtkTRxyLug"/>
+<!-- Subtle Vignette -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-surface-container-lowest/30 pointer-events-none"></div>
+<!-- Top-Right AI Tracking Badge -->
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-surface-container-lowest/75 backdrop-blur-md border border-outline-variant/30 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Auto-Reframe</span>
+</div>
+<!-- Live Animated Word-by-Word Captions -->
+<div class="absolute bottom-12 inset-x-3 text-center pointer-events-none">
+<p class="font-headline-md text-headline-md font-extrabold tracking-tight text-on-surface drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] leading-tight" id="live-caption-text">
+              THE SECRET <span class="text-secondary">NOBODY</span> TELLS YOU...
+            </p>
+</div>
+</div>
+<!-- Playhead Transport Controls -->
+<div class="w-full mt-4 pt-3 border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface tabular-nums" id="timecode-display">00:14.2</span>
+<span class="font-label-md text-label-md text-on-surface-variant">/</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="duration-display">00:38.0</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Skip back 5 seconds" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">replay_5</span>
+</button>
+<button aria-label="Play or Pause" class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-on-surface flex items-center justify-center shadow-lg shadow-primary-container/25 hover:brightness-110 active:scale-95 transition-all" id="play-toggle-btn" type="button">
+<span class="material-symbols-outlined text-[22px]" id="play-icon">pause</span>
+</button>
+<button aria-label="Skip forward 5 seconds" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">forward_5</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest/70 border border-outline-variant/20 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">1.0x</button>
+<button aria-label="Volume" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Multi-Track Timeline Trim & Waveform Scrubber -->
+<div class="bg-surface-container-low/75 backdrop-blur-md border border-outline-variant/25 rounded-xl p-4 shadow-lg shadow-surface-container-lowest/50">
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">tune</span>
+<span class="font-label-lg text-label-lg text-on-surface">Timeline &amp; AI Waveform</span>
+</div>
+<div class="flex items-center gap-3 font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary-container"></span> AI Hook Peak</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span> Playhead</span>
+</div>
+</div>
+<!-- Time Ruler -->
+<div class="flex justify-between text-on-surface-variant/70 font-label-sm text-label-sm mb-1.5 px-1">
+<span>00:00</span>
+<span>00:10</span>
+<span>00:20</span>
+<span>00:30</span>
+<span>00:38</span>
+</div>
+<!-- Tracks Container -->
+<div class="relative bg-surface-container-lowest/90 border border-outline-variant/25 rounded-lg p-2.5 space-y-2 overflow-hidden">
+<!-- Playhead Line -->
+<div class="absolute top-0 bottom-0 left-[38%] w-0.5 bg-secondary shadow-[0_0_10px_rgba(76,215,246,0.8)] z-20 pointer-events-none">
+<div class="w-2.5 h-2.5 -ml-[4px] bg-secondary rounded-full"></div>
+</div>
+<!-- Track 1: Audio Waveform with AI Highlight Peaks -->
+<div class="h-10 rounded bg-surface-container/60 border border-outline-variant/15 px-2 flex items-center gap-1 overflow-hidden">
+<div class="w-1.5 h-3 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-5 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-7 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-8 bg-primary rounded-full"></div>
+<div class="w-1.5 h-6 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-4 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-3 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-6 bg-secondary rounded-full"></div>
+<div class="w-1.5 h-8 bg-secondary rounded-full"></div>
+<div class="w-1.5 h-5 bg-secondary-container rounded-full"></div>
+<div class="w-1.5 h-4 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-7 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-9 bg-primary rounded-full"></div>
+<div class="w-1.5 h-6 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-3 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-5 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-7 bg-tertiary rounded-full"></div>
+<div class="w-1.5 h-4 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-6 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-8 bg-primary-container rounded-full"></div>
+<div class="w-1.5 h-5 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-3 bg-outline-variant/50 rounded-full"></div>
+<div class="w-1.5 h-6 bg-secondary rounded-full"></div>
+<div class="w-1.5 h-4 bg-outline-variant/50 rounded-full"></div>
+</div>
+<!-- Track 2: Caption Segments -->
+<div class="h-7 rounded bg-surface-container/40 border border-outline-variant/15 px-1.5 flex items-center gap-1.5">
+<div class="px-2 py-0.5 rounded bg-primary-container/25 border border-primary/30 font-label-sm text-label-sm text-primary truncate">THE SECRET</div>
+<div class="px-2 py-0.5 rounded bg-secondary-container/25 border border-secondary/40 font-label-sm text-label-sm text-secondary truncate">NOBODY</div>
+<div class="px-2 py-0.5 rounded bg-primary-container/25 border border-primary/30 font-label-sm text-label-sm text-primary truncate">TELLS YOU...</div>
+<div class="flex-1 px-2 py-0.5 rounded bg-surface-container-high/50 border border-outline-variant/20 font-label-sm text-label-sm text-on-surface-variant truncate">ABOUT AI WORKFLOWS</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. RIGHT INSPECTOR PANEL: Platform, Goal, Caption Presets & Export (3 cols on lg) -->
+<aside class="lg:col-span-3 flex flex-col bg-surface-container-low/75 backdrop-blur-md border border-outline-variant/25 rounded-xl overflow-hidden shadow-lg shadow-surface-container-lowest/50">
+<div class="p-4 border-b border-outline-variant/20 flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Clip Inspector</h2>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">auto_fix_high</span>
+</div>
+<div class="flex-1 overflow-y-auto studio-scroll p-4 space-y-5">
+<!-- Platform Target Selector -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Platform Target</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="platform-btn px-3 py-2 rounded-lg bg-primary-container/20 border border-primary/50 text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">music_note</span>
+              TikTok
+            </button>
+<button class="platform-btn px-3 py-2 rounded-lg bg-surface-container-lowest/60 border border-outline-variant/20 text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">movie</span>
+              Reels
+            </button>
+<button class="platform-btn px-3 py-2 rounded-lg bg-surface-container-lowest/60 border border-outline-variant/20 text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+              Shorts
+            </button>
+<button class="platform-btn px-3 py-2 rounded-lg bg-surface-container-lowest/60 border border-outline-variant/20 text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">smart_display</span>
+              YouTube
+            </button>
+</div>
+</div>
+<!-- Viral Clip Goal Selector -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Viral Clip Goal</label>
+<select class="w-full rounded-lg bg-surface-container-lowest/80 border border-outline-variant/30 text-on-surface font-body-md text-body-md px-3 py-2 focus:border-secondary focus:ring-1 focus:ring-secondary/40">
+<option>Max Retention &amp; Watch Time</option>
+<option>High-Impact Hook &amp; Shares</option>
+<option>Educational / Value Snippet</option>
+</select>
+</div>
+<!-- Animated Caption Style Preset Cards -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Animated Caption Style</label>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="preset-btn p-3 rounded-xl bg-surface-container-high/80 border border-secondary/60 text-left transition-all shadow-sm shadow-secondary/15" type="button">
+<div class="font-headline-sm text-headline-sm font-extrabold text-secondary leading-none mb-1">POP!</div>
+<div class="font-label-sm text-label-sm text-on-surface">Hormozi Pop</div>
+</button>
+<button class="preset-btn p-3 rounded-xl bg-surface-container-lowest/60 hover:bg-surface-container-high/60 border border-outline-variant/20 text-left transition-all" type="button">
+<div class="font-headline-sm text-headline-sm font-bold text-primary drop-shadow-[0_0_8px_rgba(208,188,255,0.6)] leading-none mb-1">NEON</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Neon Glow</div>
+</button>
+<button class="preset-btn p-3 rounded-xl bg-surface-container-lowest/60 hover:bg-surface-container-high/60 border border-outline-variant/20 text-left transition-all" type="button">
+<div class="font-headline-sm text-headline-sm font-medium text-on-surface leading-none mb-1">Clean</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Minimal Clean</div>
+</button>
+<button class="preset-btn p-3 rounded-xl bg-surface-container-lowest/60 hover:bg-surface-container-high/60 border border-outline-variant/20 text-left transition-all" type="button">
+<div class="font-headline-sm text-headline-sm font-extrabold tracking-wider text-tertiary leading-none mb-1">CYBER</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Cyber Bold</div>
+</button>
+</div>
+</div>
+<!-- Font & Color Accent Toggles -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2">Highlight Accent &amp; Font</label>
+<div class="p-3 rounded-xl bg-surface-container-lowest/60 border border-outline-variant/20 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface">Active Word Color</span>
+<div class="flex items-center gap-2">
+<button aria-label="Cyan accent" class="w-5 h-5 rounded-full bg-secondary ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container-lowest" type="button"></button>
+<button aria-label="Violet accent" class="w-5 h-5 rounded-full bg-primary hover:scale-110 transition-transform" type="button"></button>
+<button aria-label="Emerald accent" class="w-5 h-5 rounded-full bg-tertiary hover:scale-110 transition-transform" type="button"></button>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/15">
+<span class="font-body-sm text-body-sm text-on-surface">Auto-Emoji &amp; B-Roll</span>
+<input checked="" class="rounded bg-surface-container-high border-outline-variant/40 text-primary-container focus:ring-primary-container/40" type="checkbox"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Export 9:16 HD Action -->
+<div class="p-4 border-t border-outline-variant/20 bg-surface-container-lowest/40">
+<button class="w-full py-3 px-4 rounded-xl bg-gradient-to-br from-primary-container to-secondary-container text-on-surface font-label-lg text-label-lg font-semibold shadow-lg shadow-primary-container/25 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span>Export 9:16 HD</span>
+</button>
+</div>
+</aside>
+</main>
+<!-- Lightweight Studio Micro-Interactions -->
+<script>
+    // Clip selection interaction
+    const clipCards = document.querySelectorAll('.clip-card');
+    const stageTitle = document.getElementById('stage-clip-title');
+    const durationDisplay = document.getElementById('duration-display');
+    const liveCaption = document.getElementById('live-caption-text');
+
+    clipCards.forEach(card => {
+      card.addEventListener('click', () => {
+        clipCards.forEach(c => {
+          c.classList.remove('bg-surface-container-high/80', 'border-primary/60', 'shadow-md', 'shadow-primary-container/15');
+          c.classList.add('bg-surface-container/50', 'border-outline-variant/20');
+        });
+        card.classList.remove('bg-surface-container/50', 'border-outline-variant/20');
+        card.classList.add('bg-surface-container-high/80', 'border-primary/60', 'shadow-md', 'shadow-primary-container/15');
+
+        stageTitle.textContent = card.dataset.title;
+        durationDisplay.textContent = card.dataset.duration + '.0';
+        liveCaption.textContent = card.dataset.caption;
+      });
+    });
+
+    // Play / Pause transport toggle
+    const playBtn = document.getElementById('play-toggle-btn');
+    const playIcon = document.getElementById('play-icon');
+    let isPlaying = true;
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+
+    // Platform selector toggle
+    const platformBtns = document.querySelectorAll('.platform-btn');
+    platformBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        platformBtns.forEach(b => {
+          b.classList.remove('bg-primary-container/20', 'border-primary/50', 'text-on-surface');
+          b.classList.add('bg-surface-container-lowest/60', 'border-outline-variant/20', 'text-on-surface-variant');
+        });
+        btn.classList.remove('bg-surface-container-lowest/60', 'border-outline-variant/20', 'text-on-surface-variant');
+        btn.classList.add('bg-primary-container/20', 'border-primary/50', 'text-on-surface');
+      });
+    });
+
+    // Caption preset toggle
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => {
+          b.classList.remove('bg-surface-container-high/80', 'border-secondary/60', 'shadow-sm', 'shadow-secondary/15');
+          b.classList.add('bg-surface-container-lowest/60', 'border-outline-variant/20');
+        });
+        btn.classList.remove('bg-surface-container-lowest/60', 'border-outline-variant/20');
+        btn.classList.add('bg-surface-container-high/80', 'border-secondary/60', 'shadow-sm', 'shadow-secondary/15');
+      });
+    });
+  </script>
+</body></html>

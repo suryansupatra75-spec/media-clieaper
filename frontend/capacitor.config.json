@@ -1,0 +1,8 @@
+{
+  "appId": "com.autoclip.studio",
+  "appName": "AutoClip Studio",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

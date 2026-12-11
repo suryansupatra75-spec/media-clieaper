@@ -12,6 +12,16 @@ const isTauri = () => {
   return typeof window !== 'undefined' && Boolean((window as any).__TAURI__ || (window as any).__TAURI_INTERNALS__)
 }
 
+const isCapacitor = () => {
+  if (typeof window === 'undefined') return false
+  const cap = (window as any).Capacitor
+  return Boolean(
+    cap?.isNativePlatform?.()
+    || (cap?.getPlatform?.() && cap.getPlatform() !== 'web')
+    || window.location?.protocol === 'capacitor:',
+  )
+}
+
 /**
  * 打开外部链接
  * @param url 要打开的URL
@@ -22,6 +32,9 @@ export const openExternalLink = async (url: string) => {
       // 在Tauri环境中使用shell API
       const { open } = await import('@tauri-apps/plugin-shell')
       await open(url)
+    } else if (isCapacitor()) {
+      const { Browser } = await import('@capacitor/browser')
+      await Browser.open({ url })
     } else {
       // 在Web环境中使用普通方式
       window.open(url, '_blank', 'noopener,noreferrer')

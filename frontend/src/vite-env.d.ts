@@ -11,7 +11,11 @@ interface ImportMetaEnv {
   readonly VITE_APP_VERSION?: string
   /** Dev-only flag overrides, `name=value` comma separated. Ignored in production builds. */
   readonly VITE_FLAGS?: string
+  /** Optional default backend origin (e.g. https://autoclip.example.com) for mobile builds. */
+  readonly VITE_BACKEND_URL?: string
 }
+
+declare const __AUTOCLIP_BACKEND_URL__: string | undefined
 
 interface ImportMeta {
   readonly env: ImportMetaEnv

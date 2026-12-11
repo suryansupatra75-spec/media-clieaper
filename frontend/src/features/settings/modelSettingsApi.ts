@@ -1,5 +1,5 @@
 import api from '../../services/api'
-import { buildApiUrl } from '../../utils/apiConfig'
+import { apiConfigManager, buildApiUrl } from '../../utils/apiConfig'
 import type { ValidationResult } from './providerAccess'
 
 import type { CustomModelOffer } from './customProvider'
@@ -140,7 +140,7 @@ export const modelSettingsApi = {
   ollamaPull: (model: string, baseUrl: string, signal?: AbortSignal) =>
     fetch(buildApiUrl('/settings/ollama/pull'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(apiConfigManager?.getAuthHeaders?.() ?? {}) },
       body: JSON.stringify({ model, base_url: baseUrl }),
       signal,
     }),

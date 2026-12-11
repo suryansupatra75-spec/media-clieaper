@@ -68,7 +68,10 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
     inFlight = true
     try {
       const queryString = projectIds.map(id => `project_ids=${encodeURIComponent(id)}`).join('&')
-      const response = await fetch(apiConfigManager.buildUrl(`/simple-progress/snapshot?${queryString}`))
+      const authHeaders = apiConfigManager?.getAuthHeaders?.() ?? {}
+      const response = await fetch(apiConfigManager.buildUrl(`/simple-progress/snapshot?${queryString}`), {
+        headers: authHeaders,
+      })
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`)

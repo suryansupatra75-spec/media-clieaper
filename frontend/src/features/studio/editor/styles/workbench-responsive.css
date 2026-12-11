@@ -40,3 +40,12 @@
     display: none;
   }
 }
+
+@media (max-width: 767px) {
+  .studio-wb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .studio-wb-topbar {
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+  }
+}

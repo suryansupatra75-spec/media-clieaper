@@ -5,7 +5,7 @@ import { studioDownloadRequested, observeStudioDownload, type VariantProperties 
 import { captureStudioException, classifyNativeDownloadError } from '../../desktop/sentry'
 import { Icon } from '../../ui'
 import { studioApi } from './api'
-import { isDesktopDownload, revealInFolder, saveLocalFile, saveStudioExport } from './nativeDownload'
+import { isCapacitorDownload, isDesktopDownload, openMobileDownload, revealInFolder, saveLocalFile, saveStudioExport } from './nativeDownload'
 import { markOutputTaken } from './overrides'
 
 export default function StudioDownloadLink({ projectId, jobId, draftId, className = 'studio-link', onSaved, variant }: {
@@ -21,6 +21,18 @@ export default function StudioDownloadLink({ projectId, jobId, draftId, classNam
 
   const triggerPackagedDownload = async (event?: React.MouseEvent) => {
     setMenuOpen(false)
+    if (isCapacitorDownload?.()) {
+      event?.preventDefault()
+      markOutputTaken(projectId)
+      studioDownloadRequested(projectId, jobId, variant)
+      try {
+        await openMobileDownload?.(studioApi.video(projectId, jobId, true))
+        onSaved?.()
+      } catch {
+        acToast.error(t('下载失败，请稍后重试'))
+      }
+      return
+    }
     if (!isDesktopDownload()) {
       markOutputTaken(projectId)
       studioDownloadRequested(projectId, jobId, variant)
@@ -56,6 +68,16 @@ export default function StudioDownloadLink({ projectId, jobId, draftId, classNam
 
   const triggerDirectDownload = async (apiPath: string, browserUrl: string) => {
     setMenuOpen(false)
+    if (isCapacitorDownload?.()) {
+      markOutputTaken(projectId)
+      try {
+        await openMobileDownload?.(browserUrl)
+        onSaved?.()
+      } catch {
+        acToast.error(t('下载失败，请稍后重试'))
+      }
+      return
+    }
     if (!isDesktopDownload()) {
       markOutputTaken(projectId)
       const a = document.createElement('a')
