@@ -8,12 +8,12 @@ const os = require('node:os')
 const path = require('node:path')
 
 const SETUP = path.join(__dirname, 'setup.cjs')
-function runWithSetup(body, { setup = true, env = {} } = {}) {
+function runWithSetup(body, { setup = true, env = {}, args = [] } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-setup-'))
   const file = path.join(dir, 'probe.test.cjs')
   fs.writeFileSync(file, `const { test, after } = require('node:test')\nconst vm = require('node:vm')\n${body}\n`)
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT' && k !== 'NODE_OPTIONS' && k !== 'AC_STRICT_SETUP_OWNER'))
-  const result = spawnSync(process.execPath, [...(setup ? ['--require', SETUP] : []), '--test', file], { encoding: 'utf8', cwd: __dirname, env: { ...clean, ...env } })
+  const result = spawnSync(process.execPath, [...(setup ? ['--require', SETUP] : []), '--test', ...args, file], { encoding: 'utf8', cwd: __dirname, env: { ...clean, ...env } })
   fs.rmSync(dir, { recursive: true, force: true })
   return result
 }
@@ -74,7 +74,7 @@ test('#275 AC_SANDBOX_LENIENT no longer turns the check off', () => {
 })
 
 test('#276 only the test-file process registers hooks: one summary, no empty "tests 0" run', () => {
-  const r = runWithSetup(`test('probe', () => {})`, { env: { NODE_OPTIONS: '' } })
+  const r = runWithSetup(`test('probe', () => {})`, { env: { NODE_OPTIONS: '' }, args: ['--test-reporter=tap'] })
   assert.equal(r.status, 0, r.stdout + r.stderr)
   assert.equal((r.stdout.match(/^# tests /mg) || []).length, 1, r.stdout)
   assert.equal((r.stdout.match(/<\?xml|^TAP version/mg) || []).length, 1, r.stdout)
